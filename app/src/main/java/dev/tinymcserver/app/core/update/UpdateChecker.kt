@@ -51,13 +51,13 @@ object UpdateChecker {
     private val SOURCES = listOf(
         "https://tinymcserver-releases.quest.l.cd/api",
         "http://tinymcserver-releases.quest.l.cd/api",
-        "https://api.github.com/repos/starclimber/TinyMCServer/releases?per_page=20",
+        "https://api.github.com/repos/TinyMCServer/TinyMCServer/releases?per_page=20",
     )
 
     private const val API_RELEASES =
-        "https://api.github.com/repos/starclimber/TinyMCServer/releases?per_page=20"
+        "https://api.github.com/repos/TinyMCServer/TinyMCServer/releases?per_page=20"
 
-    private const val REPO = "https://github.com/starclimber/TinyMCServer"
+    private const val REPO = "https://github.com/TinyMCServer/TinyMCServer"
 
     /** 读取已安装应用的 versionName。 */
     fun currentVersion(ctx: android.content.Context): String =

@@ -5,6 +5,17 @@
 
 ---
 
+## [1.4.7] — 2026-12-13
+
+### 变更 / Changed
+
+- **项目地址迁到组织**：仓库由 `starclimber/TinyMCServer` 迁至 `TinyMCServer/TinyMCServer`，应用内更新检查、Release 下载、关于页与文档里的地址一并更新。旧地址仍会自动跳转到新地址。
+  **Repository moved to an organization**: the project now lives at `TinyMCServer/TinyMCServer` instead of `starclimber/TinyMCServer`; the in-app update check, release downloads, the About page and the docs all point to the new location. The old URLs still redirect.
+
+- 版本号 `1.4.6` → `1.4.7`（versionCode 22）。
+
+---
+
 ## [1.4.6] — 2026-12-05
 
 ### 新增 / Added
@@ -87,9 +98,9 @@
 
 ## [1.4.0] — 2026-11-12
 
-> **注**：本版新增的「触发器（好玩的）」属于前期实验功能，可能会有一些小问题；遇到问题请到 [Issues](https://github.com/starclimber/TinyMCServer/issues) 反馈。
+> **注**：本版新增的「触发器（好玩的）」属于前期实验功能，可能会有一些小问题；遇到问题请到 [Issues](https://github.com/TinyMCServer/TinyMCServer/issues) 反馈。
 >
-> **Note**: the new "Triggers (Playground)" feature is experimental and may still have rough edges; please report any problem in [Issues](https://github.com/starclimber/TinyMCServer/issues).
+> **Note**: the new "Triggers (Playground)" feature is experimental and may still have rough edges; please report any problem in [Issues](https://github.com/TinyMCServer/TinyMCServer/issues).
 
 ### 新增 / Added
 

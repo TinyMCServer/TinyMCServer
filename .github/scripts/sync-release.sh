@@ -12,7 +12,7 @@ TOKEN="$4"
 TAG="${5:-}"
 MODE="${6:-one}"
 
-GH_REPO="${GH_REPO:-starclimber/TinyMCServer}"
+GH_REPO="${GH_REPO:-TinyMCServer/TinyMCServer}"
 AUTH=(-H "Authorization: token ${TOKEN}")
 
 # ---------------- 单个 tag ----------------

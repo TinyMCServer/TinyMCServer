@@ -20,7 +20,7 @@ env:
   GITEA_USER: starclimber
   GITEA_REPO: TinyMCServer
   GITEA_API: https://gitea.com/api/v1
-  GH_REPO: starclimber/TinyMCServer
+  GH_REPO: TinyMCServer/TinyMCServer
 
 jobs:
   mirror:

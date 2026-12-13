@@ -11,7 +11,7 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 > ## ⚠️ Official Notice
 >
 > **TinyMCserver's official repositories are:**
-> - GitHub: <https://github.com/starclimber/TinyMCServer>
+> - GitHub: <https://github.com/TinyMCServer/TinyMCServer>
 > - Codeberg: <https://codeberg.org/starclimber/TinyMCServer>
 > - Gitea: <https://gitea.com/starclimber/TinyMCServer>
 >
@@ -129,7 +129,7 @@ Bundles the [frp](https://github.com/fatedier/frp) client (frpc 0.71.1, arm64) s
 
 ## Triggers ("Playground")
 
-> **Note**: triggers are an early experimental feature and may still have rough edges; please report any problem in [Issues](https://github.com/starclimber/TinyMCServer/issues).
+> **Note**: triggers are an early experimental feature and may still have rough edges; please report any problem in [Issues](https://github.com/TinyMCServer/TinyMCServer/issues).
 
 The **Playground** button in the console button row configures automation for one instance: **when** something happens, **if** the conditions hold, **then** run these actions — otherwise run another set.
 

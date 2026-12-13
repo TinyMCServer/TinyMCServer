@@ -76,8 +76,8 @@ fun AboutScreen(nav: NavController) {
 
             Section(t("项目主页"))
             LinkRow(
-                text = "github.com/starclimber/TinyMCServer",
-                url = "https://github.com/starclimber/TinyMCServer",
+                text = "github.com/TinyMCServer/TinyMCServer",
+                url = "https://github.com/TinyMCServer/TinyMCServer",
             )
 
             Section(t("它能做什么"))

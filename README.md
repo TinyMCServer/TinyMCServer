@@ -12,7 +12,7 @@
 > ## ⚠️ 官方声明
 >
 > **TinyMCserver 的官方代码仓库仅位于：**
-> - GitHub：<https://github.com/starclimber/TinyMCServer>
+> - GitHub：<https://github.com/TinyMCServer/TinyMCServer>
 > - Codeberg：<https://codeberg.org/starclimber/TinyMCServer>
 > - Gitea：<https://gitea.com/starclimber/TinyMCServer>
 >
@@ -130,7 +130,7 @@
 
 ## 触发器（好玩的）
 
-> **注**：触发器目前是前期实验功能，可能会有一些小问题；遇到问题请到 [Issues](https://github.com/starclimber/TinyMCServer/issues) 反馈。
+> **注**：触发器目前是前期实验功能，可能会有一些小问题；遇到问题请到 [Issues](https://github.com/TinyMCServer/TinyMCServer/issues) 反馈。
 
 控制台底部按钮行的「好玩的」，给单个实例配置自动化规则：**当**某件事发生、**如果**条件成立、**就**执行一组动作，否则执行另一组。
 

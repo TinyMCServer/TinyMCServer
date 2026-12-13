@@ -18,7 +18,7 @@ object Http {
         .build()
 
     /** PaperMC 等平台要求 API 客户端提供可识别的 User-Agent。 */
-    private const val UA = "TinyMCServer/1.1 (+https://github.com/starclimber/TinyMCServer)"
+    private const val UA = "TinyMCServer/1.1 (+https://github.com/TinyMCServer/TinyMCServer)"
 
     /** HTTP 状态码异常；[retriable] = true 表示值得重试（429 / 5xx）。 */
     class HttpException(val code: Int, val retriable: Boolean, message: String) :
