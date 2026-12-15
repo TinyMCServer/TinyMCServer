@@ -27,7 +27,7 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 - **File management**: browse the server directory, edit `server.properties` (with localized labels) and text files, with binary-file detection.
 - **Plugin manager**: search and install plugins from Modrinth, with download integrity checks, progress and cancel.
 - **Datapacks**: the console's "Import datapack" page mirrors the plugin page — pick a local `.zip`, download by link, search Modrinth, or manage what's installed; files land in the current world's `datapacks/` and apply after a server restart.
-- **Backups & player management**: back up / restore instances, manage whitelist / OP / ban lists.
+- **Backups & player management**: back up / restore instances, manage whitelist / OP / ban lists. Backup archives live in the instance's `backups/` folder and can be exported to any location on the phone (external storage included) — handy for keeping an offline copy or moving to another device.
 - **Storage usage**: left of "Backup" in the console, measured per instance — World / Datapacks / Plugins / Backups / Logs / Server and other. Tap a band on the bar or a row in the list to see that category's size and share. Old backups can be trimmed to the newest 3 in one tap and logs cleared entirely, with the freed space reported right away.
 - **Skin Forge**: deterministically generate a 64×64 Minecraft Java skin from a "seed + style", exportable as PNG.
 - **frp tunneling**: expose the phone-hosted server to the internet, configurable via form / TOML / INI, and auto-started together with the server.
@@ -168,6 +168,10 @@ All data lives in the app's private directory; no storage permission is required
   files/jre/jre{major}/     # extracted runtime
   files/instances/<id>/     # server.jar, eula.txt, server.properties, plugins/, world/, backups/
 ```
+
+On Android 10 and later, uninstalling asks whether to keep app data; if kept, everything above stays on the device and a reinstall picks up where you left off.
+
+Backup archives are kept in `files/instances/<id>/backups/` and can also be exported from the backup page to any location on the phone (external storage included), e.g. to keep an offline copy.
 
 ## Background & keep-alive
 
