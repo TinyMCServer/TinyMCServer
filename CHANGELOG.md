@@ -5,6 +5,19 @@
 
 ---
 
+## [1.4.8] — 2026-12-15
+
+### 新增 / Added
+
+- **首次启动提示「开始之前」**：第一次打开应用会看到一个可滚动的全屏提示页，内容包括应用简介、三个官方发布地址、问题反馈渠道、Android 12 及以上的子进程限制提醒，以及首次使用的下载大小提示与官网、更新日志链接。右下角按钮 5 秒倒计时（显示「请稍候 5s」）之后才变成「确定」，点左下角「取消」会直接退出应用；确认一次后不再出现。涉及链接用蓝色显示，安全与限制类提示用红色显示。
+  **First-run notice "Before you start"**: the first launch shows a scrollable full-screen notice covering a short description, the three official download locations, where to get help, the Android 12+ child-process limit reminder, and first-run download size along with website and changelog links. The bottom-right button counts down for 5 seconds ("Please wait 5s") before turning into "OK"; the bottom-left "Cancel" exits the app. It appears only once. Links are shown in blue and safety / limitation warnings in red.
+
+### 变更 / Changed
+
+- 版本号 `1.4.7` → `1.4.8`（versionCode 23）。
+
+---
+
 ## [1.4.7] — 2026-12-13
 
 ### 变更 / Changed

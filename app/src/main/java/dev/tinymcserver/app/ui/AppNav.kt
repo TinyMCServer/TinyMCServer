@@ -38,6 +38,7 @@ import dev.tinymcserver.app.ui.screens.ConsoleScreen
 import dev.tinymcserver.app.ui.screens.CreateWizardScreen
 import dev.tinymcserver.app.ui.screens.DatapackImportScreen
 import dev.tinymcserver.app.ui.screens.FileBrowserScreen
+import dev.tinymcserver.app.ui.screens.FirstRunNoticeScreen
 import dev.tinymcserver.app.ui.screens.FrpConsoleScreen
 import dev.tinymcserver.app.ui.screens.FrpEditScreen
 import dev.tinymcserver.app.ui.screens.FrpScreen
@@ -72,6 +73,7 @@ fun AppNav() {
     val progress by vm.progress.collectAsState()
     val ctx = LocalContext.current
     val appVersion = remember { UpdateChecker.currentVersion(ctx) }
+    val noticeAccepted = remember { Settings.noticeAccepted }
     var availableUpdate by remember { mutableStateOf<UpdateResult?>(null) }
 
     LaunchedEffect(Unit) {
@@ -81,6 +83,7 @@ fun AppNav() {
     // 启动后静默检查新版本（可在「设置 → 关于」关闭）。失败静默忽略，不打扰用户。
     LaunchedEffect(Unit) {
         if (!Settings.autoCheckUpdate) return@LaunchedEffect
+        if (!noticeAccepted) return@LaunchedEffect
         delay(2500)
         runCatching {
             withContext(Dispatchers.IO) { UpdateChecker.check(appVersion, ctx) }
@@ -109,13 +112,22 @@ fun AppNav() {
         // 也避免「返回动画尚未结束就立刻点下一个入口」导致的导航竞态（界面空白）。
         NavHost(
             navController = nav,
-            startDestination = "list",
+            startDestination = if (noticeAccepted) "list" else "notice",
             modifier = Modifier.padding(pad),
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
         ) {
+            composable("notice") {
+                FirstRunNoticeScreen(onConfirm = {
+                    Settings.noticeAccepted = true
+                    nav.navigate("list") {
+                        popUpTo("notice") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                })
+            }
             composable("list") { InstanceListScreen(vm, nav) }
             composable("frp") { FrpScreen(nav) }
             composable(

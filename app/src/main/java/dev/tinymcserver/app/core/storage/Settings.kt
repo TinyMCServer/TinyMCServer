@@ -50,6 +50,11 @@ object Settings {
         get() = ctxHolder?.let { sp(it).getBoolean("auto_check_update", true) } ?: true
         set(v) { ctxHolder?.let { sp(it).edit().putBoolean("auto_check_update", v).apply() } }
 
+    // 首次启动的「开始之前」提示是否已确认（确认过就不再显示）
+    var noticeAccepted: Boolean
+        get() = ctxHolder?.let { sp(it).getBoolean("notice_accepted", false) } ?: false
+        set(v) { ctxHolder?.let { sp(it).edit().putBoolean("notice_accepted", v).apply() } }
+
     // 更新检查的 ETag 缓存（避免重复拉取整份 Release 列表）
     fun updateCacheEtag(ctx: Context): String =
         sp(ctx).getString("update_etag", "") ?: ""
