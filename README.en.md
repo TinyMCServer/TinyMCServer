@@ -227,7 +227,7 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Subscribe
 
-Want the latest updates? Subscribe via RSS: <https://rss.cdn.9k.beer/tinymcserver.rss>
+Want the latest updates? Subscribe via RSS: <https://tinymcserver.rss.bbroot.com/feed.rss>
 
 ## License
 

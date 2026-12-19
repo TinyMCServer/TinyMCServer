@@ -229,7 +229,7 @@ RELEASE_KEY_PASSWORD=<口令>
 ## 订阅更新
 
 想看最新更新？
-请用 RSS 订阅：<https://rss.cdn.9k.beer/tinymcserver.rss>
+请用 RSS 订阅：<https://tinymcserver.rss.bbroot.com/feed.rss>
 
 ## 许可
 
