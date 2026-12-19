@@ -21,8 +21,8 @@ object PluginImporter {
      *
      * @return 实际落地的文件名
      */
-    fun importTo(ctx: Context, instanceId: String, uri: Uri): String {
-        val dir = File(Paths.instanceDir(ctx, instanceId), "plugins").apply { mkdirs() }
+    fun importTo(ctx: Context, instanceId: String, uri: Uri, dirName: String = "plugins"): String {
+        val dir = File(Paths.instanceDir(ctx, instanceId), dirName).apply { mkdirs() }
 
         var name = displayName(ctx, uri)?.takeIf { it.isNotBlank() } ?: "plugin.jar"
         if (!name.lowercase().endsWith(".jar")) name += ".jar"

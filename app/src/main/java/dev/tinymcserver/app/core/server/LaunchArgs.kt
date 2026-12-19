@@ -101,7 +101,7 @@ object LaunchArgs {
 
     /** 给 UI 展示用的可读命令行（缩短 JRE 路径） */
     fun preview(cfg: InstanceConfig, jreHome: File, instanceDir: File): String {
-        val jar = File(instanceDir, "server.jar")
+        val jar = File(instanceDir, cfg.type.jarFileName)
         return build(jreHome, cfg, instanceDir, jar).joinToString(" ")
     }
 }

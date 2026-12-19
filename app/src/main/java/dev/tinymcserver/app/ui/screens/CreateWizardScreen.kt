@@ -188,6 +188,14 @@ fun CreateWizardScreen(vm: AppViewModel, nav: NavController, editId: String?) {
                         modifier = Modifier.padding(top = 6.dp),
                     )
                 }
+                if (type == ServerType.FABRIC) {
+                    Text(
+                        t("Fabric 服务端首次启动会自动下载原版服务端与依赖库，请保持网络畅通；模组请放进实例的 mods 目录。"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
                 if (!loadingVersions && versions.isEmpty()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -356,6 +364,7 @@ fun CreateWizardScreen(vm: AppViewModel, nav: NavController, editId: String?) {
                             id = InstanceStore.newId(),
                             config = cfg,
                             createdAt = System.currentTimeMillis(),
+                            jarFile = type.jarFileName,
                         )
                         vm.createInstance(inst, acceptEula = true)
                         pendingIcon?.let { ServerIcon.install(it, Paths.instanceDir(ctx, inst.id)) }
@@ -371,7 +380,7 @@ fun CreateWizardScreen(vm: AppViewModel, nav: NavController, editId: String?) {
                         }
                         return@Button
                     } else {
-                        vm.saveInstance(existing.copy(config = cfg))
+                        vm.saveInstance(existing.copy(config = cfg, jarFile = type.jarFileName))
                         pendingIcon?.let { ServerIcon.install(it, Paths.instanceDir(ctx, existing.id)) }
                         if (eulaAccepted || type == ServerType.VANILLA) EulaManager.accept(Paths.instanceDir(ctx, existing.id))
                         vm.toast(t("已保存"))

@@ -89,8 +89,12 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
         ServerType.FOLIA -> "folia"
         // Gale 是 Paper 的分支，插件生态一致，按 paper 过滤即可
         ServerType.GALE -> "paper"
+        ServerType.FABRIC -> "fabric"
         ServerType.VANILLA -> ""
     }
+    // Fabric 的加载对象是模组（mods/），其余是插件（plugins/）
+    val isMod = inst.config.type == ServerType.FABRIC
+    val dirName = if (isMod) "mods" else "plugins"
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<PluginSearch.Hit>>(emptyList()) }
     var searched by remember { mutableStateOf(false) }
@@ -98,7 +102,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
     var downloadingId by remember { mutableStateOf<String?>(null) }
     var doneIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    val pluginsDir = remember(tick, id) { File(Paths.instanceDir(ctx, id), "plugins") }
+    val pluginsDir = remember(tick, id) { File(Paths.instanceDir(ctx, id), dirName) }
     val installed = remember(tick, id) {
         pluginsDir.listFiles()
             ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) }
@@ -114,10 +118,10 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
         status = ""
         scope.launch {
             runCatching {
-                withContext(Dispatchers.IO) { PluginImporter.importTo(ctx, id, uri) }
+                withContext(Dispatchers.IO) { PluginImporter.importTo(ctx, id, uri, dirName) }
             }.onSuccess {
                 status = t("已导入：%s", it)
-                vm.toast(t("插件已导入：%s（重启服务端后生效）", it))
+                vm.toast(t(if (isMod) "模组已导入：%s（重启服务端后生效）" else "插件已导入：%s（重启服务端后生效）", it))
             }.onFailure {
                 status = t("导入失败：%s", it.message)
             }
@@ -129,7 +133,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(t("插件")) },
+                title = { Text(if (isMod) t("模组") else t("插件")) },
                 navigationIcon = {
                     IconButton(onClick = { if (nav.previousBackStackEntry != null) nav.popBackStack() }) {
                         Icon(Icons.Filled.ArrowBack, contentDescription = t("返回"))
@@ -164,7 +168,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                     SectionTitle(t("从本地文件导入"))
                     FieldCard {
                         Text(
-                            t("选择手机里的插件 jar（.jar），会复制到本实例的 plugins 目录。"),
+                            t(if (isMod) "选择手机里的模组 jar（.jar），会复制到本实例的 mods 目录。" else "选择手机里的插件 jar（.jar），会复制到本实例的 plugins 目录。"),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -193,7 +197,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                         OutlinedTextField(
                             value = url,
                             onValueChange = { url = it },
-                            label = { Text(t("插件直链（.jar）")) },
+                            label = { Text(if (isMod) t("模组直链（.jar）") else t("插件直链（.jar）")) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -209,7 +213,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                                 scope.launch {
                                     val res = withContext(Dispatchers.IO) {
                                         runCatching {
-                                            val dir = File(Paths.instanceDir(ctx, id), "plugins").apply { mkdirs() }
+                                            val dir = File(Paths.instanceDir(ctx, id), dirName).apply { mkdirs() }
                                             var name = link.substringAfterLast('/').substringBefore('?')
                                             if (name.isBlank()) name = "plugin"
                                             if (!name.lowercase().endsWith(".jar")) name += ".jar"
@@ -222,7 +226,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                                     tick++
                                     res.onSuccess {
                                         status = t("已下载：%s", it)
-                                        vm.toast(t("插件已下载：%s（重启服务端后生效）", it))
+                                        vm.toast(t(if (isMod) "模组已下载：%s（重启服务端后生效）" else "插件已下载：%s（重启服务端后生效）", it))
                                     }.onFailure {
                                         status = t("下载失败：%s", it.message)
                                     }
@@ -269,7 +273,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                             ) {
                                 OutlinedTextField(
                                     value = query, onValueChange = { query = it },
-                                    label = { Text(t("搜索插件")) }, singleLine = true,
+                                    label = { Text(if (isMod) t("搜索模组") else t("搜索插件")) }, singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Button(onClick = {
@@ -355,11 +359,11 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                 else -> Column(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
                 ) {
-                    SectionTitle(t("已安装插件"))
+                    SectionTitle(if (isMod) t("已安装模组") else t("已安装插件"))
                     FieldCard {
                         if (installed.isEmpty()) {
                             Text(
-                                t("（暂无插件）"),
+                                t(if (isMod) "（暂无模组）" else "（暂无插件）"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -386,7 +390,7 @@ fun PluginImportScreen(vm: AppViewModel, nav: NavController, id: String) {
                         }
                     }
                     Text(
-                        t("提示：插件改动需要重启服务端才会生效。"),
+                        t(if (isMod) "提示：模组改动需要重启服务端才会生效。" else "提示：插件改动需要重启服务端才会生效。"),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 12.dp),

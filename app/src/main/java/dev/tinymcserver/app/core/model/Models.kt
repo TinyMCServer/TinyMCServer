@@ -9,7 +9,15 @@ enum class ServerType(val key: String, val display: String) {
     PAPER("paper", "Paper"),
     PURPUR("purpur", "Purpur"),
     FOLIA("folia", "Folia"),
-    GALE("gale", "Gale");
+    GALE("gale", "Gale"),
+    FABRIC("fabric", "Fabric");
+
+    /**
+     * 实例里保存服务端 jar 的文件名。
+     * Fabric 的启动器 jar 首次启动会自己下载原版服务端到同目录的 server.jar，
+     * 所以启动器本身不能也叫 server.jar，否则会被当成原版服务端。
+     */
+    val jarFileName: String get() = if (this == FABRIC) "fabric-server.jar" else "server.jar"
 
     companion object {
         fun fromKey(k: String): ServerType = entries.firstOrNull { it.key == k } ?: VANILLA

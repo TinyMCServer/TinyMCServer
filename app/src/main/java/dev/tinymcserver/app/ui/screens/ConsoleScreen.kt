@@ -74,6 +74,7 @@ import androidx.navigation.NavController
 import dev.tinymcserver.app.core.model.GcPreset
 import dev.tinymcserver.app.core.model.InstanceState
 import dev.tinymcserver.app.core.model.JitPreset
+import dev.tinymcserver.app.core.model.ServerType
 import dev.tinymcserver.app.core.net.NetUtil
 import dev.tinymcserver.app.core.runtime.JreSelfTest
 import dev.tinymcserver.app.core.server.LaunchArgs
@@ -352,7 +353,7 @@ fun ConsoleScreen(vm: AppViewModel, nav: NavController, id: String) {
                         OutlinedButton(onClick = { nav.navigate("storage/$id") }) { Text(t("存储用量")) }
                         OutlinedButton(onClick = { nav.navigate("backups/$id") }) { Text(t("备份")) }
                         OutlinedButton(onClick = { nav.navigate("pluginimport/$id") }) {
-                            Text(t("导入插件"))
+                            Text(if (inst.config.type == ServerType.FABRIC) t("导入模组") else t("导入插件"))
                         }
                         OutlinedButton(onClick = { nav.navigate("datapacks/$id") }) {
                             Text(t("导入数据包"))

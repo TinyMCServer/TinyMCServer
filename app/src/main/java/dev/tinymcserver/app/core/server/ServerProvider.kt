@@ -46,6 +46,7 @@ object ServerProvider {
             ServerType.FOLIA -> paperVersions("folia")
             ServerType.PURPUR -> purpurVersions()
             ServerType.GALE -> galeVersions()
+            ServerType.FABRIC -> fabricVersions()
         }
         val stable = raw.filter { VersionUtil.isStable(it) }
         if (stable.isEmpty()) {
@@ -76,6 +77,7 @@ object ServerProvider {
         ServerType.FOLIA -> paperDownload("folia", version)
         ServerType.PURPUR -> purpurDownload(version)
         ServerType.GALE -> galeDownload(version)
+        ServerType.FABRIC -> fabricDownload(version)
     }
 
     fun serverJarUrl(type: ServerType, version: String): String = when (type) {
@@ -84,6 +86,7 @@ object ServerProvider {
         ServerType.FOLIA -> paperJar("folia", version)
         ServerType.PURPUR -> "$PURPUR_API/purpur/$version/latest/download"
         ServerType.GALE -> galeJar(version)
+        ServerType.FABRIC -> fabricDownload(version).url
     }
 
     // ---------------- Vanilla ----------------
@@ -241,6 +244,67 @@ object ServerProvider {
     }
 
     private fun galeJar(version: String): String = galePick(version).jarUrl
+
+    // ---------------- Fabric ----------------
+
+    /**
+     * Fabric Meta API：`meta.fabricmc.net/v2`。
+     * 服务端不需要跑 installer —— `/v2/versions/loader/{mc}/{loader}/{installer}/server/jar`
+     * 直接给出可 `java -jar` 运行的服务端启动器 jar，首次启动会自己下载原版服务端与依赖库。
+     */
+    private const val FABRIC_META = "https://meta.fabricmc.net/v2"
+
+    @Volatile
+    private var fabricGameVersions: List<String>? = null
+    @Volatile
+    private var fabricLoader: String? = null
+    @Volatile
+    private var fabricInstaller: String? = null
+
+    private fun fabricVersions(): List<String> {
+        fabricGameVersions?.let { return it }
+        val arr = json.parseToJsonElement(Http.get("$FABRIC_META/versions/game")).jsonArray
+        val out = arr.mapNotNull { el ->
+            val o = el.jsonObject
+            val v = o["version"]?.jsonPrimitive?.content ?: return@mapNotNull null
+            val stable = o["stable"]?.jsonPrimitive?.content?.toBoolean() ?: false
+            if (stable && VersionUtil.isStable(v)) v else null
+        }
+        if (out.isEmpty()) throw RuntimeException(t("Fabric 没有可用版本，请稍后重试"))
+        fabricGameVersions = out
+        return out
+    }
+
+    /** 最新的稳定 loader 版本 */
+    private fun fabricLoaderVersion(): String = fabricLoader ?: run {
+        val arr = json.parseToJsonElement(Http.get("$FABRIC_META/versions/loader")).jsonArray
+        val v = arr.mapNotNull { it.jsonObject }
+            .firstOrNull { it["stable"]?.jsonPrimitive?.content?.toBoolean() == true }
+            ?.get("version")?.jsonPrimitive?.content
+            ?: throw RuntimeException(t("Fabric 没有可用的 loader 版本，请稍后重试"))
+        fabricLoader = v
+        v
+    }
+
+    /** 最新的稳定 installer 版本（仅用于拼服务端 jar 的下载地址） */
+    private fun fabricInstallerVersion(): String = fabricInstaller ?: run {
+        val arr = json.parseToJsonElement(Http.get("$FABRIC_META/versions/installer")).jsonArray
+        val v = arr.mapNotNull { it.jsonObject }
+            .firstOrNull { it["stable"]?.jsonPrimitive?.content?.toBoolean() == true }
+            ?.get("version")?.jsonPrimitive?.content
+            ?: throw RuntimeException(t("Fabric 没有可用的 installer 版本，请稍后重试"))
+        fabricInstaller = v
+        v
+    }
+
+    private fun fabricDownload(version: String): ServerDownload {
+        val loader = fabricLoaderVersion()
+        val installer = fabricInstallerVersion()
+        // 上游不公布大小与摘要，下载后按 Content-Length 校验
+        return ServerDownload(
+            url = "$FABRIC_META/versions/loader/$version/$loader/$installer/server/jar",
+        )
+    }
 
     // ---------------- Purpur ----------------
 
