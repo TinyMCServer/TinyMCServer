@@ -1,11 +1,11 @@
 # [![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&width=435&lines=%F0%9F%8E%AETinyMCserver)](https://git.io/typing-svg)
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=2FF743&width=435&lines=%E5%9C%A8+Android+%E4%B8%8A%E8%BF%90%E8%A1%8C+Minecraft+Java+%E6%9C%8D%E5%8A%A1%E5%99%A8;%E6%97%A0%E9%9C%80+Root+%C2%B7+%E6%97%A0%E9%9C%80+Termux+%C2%B7+%E6%97%A0%E9%9C%80%E7%94%B5%E8%84%91;%E6%94%AF%E6%8C%81+Paper+%2F+Purpur+%2F+Folia+%E6%A0%B8%E5%BF%83)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=2FF743&width=435&lines=%E5%9C%A8+Android+%E4%B8%8A%E8%BF%90%E8%A1%8C+Minecraft+Java+%E6%9C%8D%E5%8A%A1%E5%99%A8;%E6%97%A0%E9%9C%80+Root+%C2%B7+%E6%97%A0%E9%9C%80+Termux+%C2%B7+%E6%97%A0%E9%9C%80%E7%94%B5%E8%84%91;%E6%94%AF%E6%8C%81+Paper+%2F+Purpur+%2F+Folia+%2F+Fabric+%E6%A0%B8%E5%BF%83)](https://git.io/typing-svg)
 
 
 一个运行在 Android 手机上的 Minecraft Java 版**服务端启动器**。
 
-它内置精简后的 OpenJDK 运行时，可让设备直接创建并运行 Vanilla、Paper、Purpur、Folia 服务端 —— 不需要 root，不依赖 Termux，也不涉及任何客户端渲染。
+它内置精简后的 OpenJDK 运行时，可让设备直接创建并运行 Vanilla、Paper、Purpur、Folia、Gale、Fabric 服务端 —— 不需要 root，不依赖 Termux，也不涉及任何客户端渲染。
 
 [English](README.en.md) | **简体中文**
 
@@ -26,7 +26,7 @@
 - **控制台**：实时日志、发送命令、就绪检查、崩溃诊断；命令行上方有一排快捷命令，点一下直接发送，长按可修改或删除，最右侧的加号用来新增自己的命令。快捷命令按实例各存一份，不同实例互不影响；其中 `stop` 这类关服命令点一下会先弹确认，避免误触。
 - **触发器（好玩的）**：控制台里的「好玩的」，用「当 / 如果 / 就 / 否则」四段式给服务器配自动化规则；每个动作可挂「成功后」「失败后」分支，执行记录可查。
 - **文件管理**：浏览服务端目录，编辑 `server.properties`（带中文标签）与文本文件，识别二进制文件。
-- **插件管理**：从 Modrinth 搜索并安装插件，下载带完整性校验、进度与取消。
+- **插件 / 模组管理**：从 Modrinth 搜索并安装插件，下载带完整性校验、进度与取消。Fabric 实例会自动切换为模组模式：页面、搜索与按钮都按模组处理，文件放进实例的 `mods/` 目录。
 - **数据包**：控制台「导入数据包」与插件页同构——本地选 `.zip`、直链下载、Modrinth 在线搜索、已安装列表与删除，文件放进当前世界的 `datapacks/`，重启服务端后生效。
 - **备份与玩家管理**：实例备份 / 还原，白名单 / OP / 封禁管理。备份包保存在实例目录的 `backups/` 下，可以随时导出到手机里的任意位置（外置存储等），留存副本或换设备时都能用。
 - **存储用量**：控制台「备份」左边，按实例单独统计世界 / 数据包 / 插件 / 备份 / 日志 / 服务端与其他各占多少；点占用条上的色块或列表里任一类，就显示这一类的大小与占比。旧备份可一键只留最近 3 个，日志可整体清空，清完立刻告诉你释放了多少空间。
@@ -54,7 +54,7 @@
 ## 快速开始
 
 1. 打开应用，点击右下角 **+** 新建实例。
-2. 填写名称，选择服务端类型（Vanilla / Paper / Purpur / Folia）与游戏版本，设置内存，并同意 EULA。
+2. 填写名称，选择服务端类型（Vanilla / Paper / Purpur / Folia / Gale / Fabric）与游戏版本，设置内存，并同意 EULA。
 3. 点击 **创建并下载服务端**：应用会自动解压运行时并下载服务端 jar（带进度提示），完成后进入控制台。
 4. 在控制台点击 **启动** 即可运行。若下载中断，可在控制台的「就绪检查」中单独重试运行时或服务端。
 
@@ -66,8 +66,11 @@
 | Paper / Folia | `fill.papermc.io` v3 |
 | Purpur | `api.purpurmc.org` v2 |
 | Gale | `galemc.org/api/v2/builds` |
+| Fabric | `meta.fabricmc.net` v2 |
 
 本应用**不内置任何服务端程序**，所有服务端 jar 均在创建实例时按需从上述来源下载。
+
+Fabric 服务端在首次启动时会自动下载原版服务端与依赖库；模组放进实例的 `mods/` 目录（Fabric 实例的「插件」页会变成「模组」页，可从 Modrinth 搜索安装模组）。
 
 可在「设置 → 高级」中配置镜像或代理前缀。Gale 的 jar 只发布在 GitHub Releases 上，国内直连可能很慢甚至失败，建议在同一页填「GitHub 代理前缀」（如 `https://gh-proxy.com/`），或改用 Paper / Purpur / Folia。
 

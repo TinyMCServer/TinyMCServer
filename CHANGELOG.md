@@ -5,6 +5,19 @@
 
 ---
 
+## [1.4.9] — 2026-12-19
+
+### 新增 / Added
+
+- **新增 Fabric 服务端**：创建实例时可选的第六种服务端。版本列表、loader 与 installer 版本取自 Fabric 官方 Meta 接口，下载的是可直接运行的服务端启动器 jar，首次启动会自动下载原版服务端与依赖库。Fabric 实例的「插件」页会自动切成「模组」：本地导入、链接下载、Modrinth 在线搜索都按模组处理（`mods/` 目录，搜的是 mod 而不是插件），控制台上的按钮也变成「导入模组」。
+  **New server flavor: Fabric**: a sixth server flavor when creating an instance. The version list, loader and installer versions come from Fabric's official Meta API; the downloaded jar is a ready-to-run server launcher that fetches the vanilla server and its libraries on first start. For Fabric instances the Plugins page turns into Mods — local import, direct link and Modrinth search all work on mods (the `mods/` folder, searching for mods instead of plugins), and the console button reads "Import mod".
+
+### 变更 / Changed
+
+- 版本号 `1.4.8` → `1.4.9`（versionCode 24）。
+
+---
+
 ## [1.4.8] — 2026-12-15
 
 ### 新增 / Added

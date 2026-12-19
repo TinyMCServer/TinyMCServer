@@ -1,10 +1,10 @@
 # [![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&width=435&lines=%F0%9F%8E%AETinyMCserver)](https://git.io/typing-svg)
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=2FF743&width=435&lines=Run+Minecraft+Java+servers+on+Android;No+Root+%C2%B7+No+Termux+%C2%B7+No+PC;Supports+Paper+%2F+Purpur+%2F+Folia)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&color=2FF743&width=435&lines=Run+Minecraft+Java+servers+on+Android;No+Root+%C2%B7+No+Termux+%C2%B7+No+PC;Supports+Paper+%2F+Purpur+%2F+Fabric)](https://git.io/typing-svg)
 
 A Minecraft Java Edition **server launcher** that runs on an Android phone.
 
-It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, Paper, Purpur and Folia servers directly — no root, no Termux, and no client-side rendering.
+It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, Paper, Purpur, Folia, Gale and Fabric servers directly — no root, no Termux, and no client-side rendering.
 
 **English** | [简体中文](README.md)
 
@@ -25,7 +25,7 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 - **Console**: live logs, command input, readiness checks, crash diagnostics; a row of quick commands above the input sends on tap, long-press one to edit or delete it, and the "+" at the right end adds your own. Quick commands are stored per instance, so each instance keeps its own set; `stop`-type commands ask for confirmation before sending.
 - **Triggers ("Playground")**: the "Playground" entry in the console builds when / if / then / else automation rules for each instance; every action can carry its own "on success" / "on failure" branch, and every run is logged.
 - **File management**: browse the server directory, edit `server.properties` (with localized labels) and text files, with binary-file detection.
-- **Plugin manager**: search and install plugins from Modrinth, with download integrity checks, progress and cancel.
+- **Plugin / mod manager**: search and install plugins from Modrinth, with download integrity checks, progress and cancel. Fabric instances automatically switch to mod mode: the page, search and buttons all work on mods and files go into the instance's `mods/` folder.
 - **Datapacks**: the console's "Import datapack" page mirrors the plugin page — pick a local `.zip`, download by link, search Modrinth, or manage what's installed; files land in the current world's `datapacks/` and apply after a server restart.
 - **Backups & player management**: back up / restore instances, manage whitelist / OP / ban lists. Backup archives live in the instance's `backups/` folder and can be exported to any location on the phone (external storage included) — handy for keeping an offline copy or moving to another device.
 - **Storage usage**: left of "Backup" in the console, measured per instance — World / Datapacks / Plugins / Backups / Logs / Server and other. Tap a band on the bar or a row in the list to see that category's size and share. Old backups can be trimmed to the newest 3 in one tap and logs cleared entirely, with the freed space reported right away.
@@ -53,7 +53,7 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 ## Getting started
 
 1. Open the app and tap **+** at the bottom right to create an instance.
-2. Enter a name, choose a server flavor (Vanilla / Paper / Purpur / Folia) and a game version, set memory, and accept the EULA.
+2. Enter a name, choose a server flavor (Vanilla / Paper / Purpur / Folia / Gale / Fabric) and a game version, set memory, and accept the EULA.
 3. Tap **Create & download server**: the app extracts the runtime and downloads the server jar automatically (with progress), then opens the console.
 4. Tap **Start** in the console to run the server. If a download is interrupted, the "Readiness check" panel lets you retry the runtime or the server individually.
 
@@ -65,8 +65,11 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 | Paper / Folia | `fill.papermc.io` v3 |
 | Purpur | `api.purpurmc.org` v2 |
 | Gale | `galemc.org/api/v2/builds` |
+| Fabric | `meta.fabricmc.net` v2 |
 
 This app **does not bundle any server software**; all server jars are downloaded on demand from the sources above when an instance is created.
+
+A Fabric server downloads the vanilla server and its libraries on first launch; put mods into the instance's `mods/` folder (for Fabric instances the Plugins page becomes a Mods page, searching Modrinth for mods).
 
 A mirror or proxy prefix can be configured under "Settings → Advanced". Gale's jar is only published on GitHub Releases, which may be slow or unreachable from some networks — fill in a "GitHub proxy prefix" (e.g. `https://gh-proxy.com/`) on the same page, or use Paper / Purpur / Folia instead.
 
