@@ -66,7 +66,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 @Composable
-fun AppNav() {
+fun AppNav(
+    openInstanceId: String? = null,
+    onOpenInstanceHandled: () -> Unit = {},
+) {
     val nav = rememberNavController()
     val vm: AppViewModel = viewModel()
     val snackbar = remember { SnackbarHostState() }
@@ -78,6 +81,15 @@ fun AppNav() {
 
     LaunchedEffect(Unit) {
         vm.message.collect { snackbar.showSnackbar(it) }
+    }
+
+    // 从桌面小组件点进来：直接进入该实例的控制台（首次启动提示还没确认时先不跳）
+    LaunchedEffect(openInstanceId, noticeAccepted) {
+        val id = openInstanceId ?: return@LaunchedEffect
+        if (noticeAccepted) {
+            nav.navigate("console/$id") { launchSingleTop = true }
+        }
+        onOpenInstanceHandled()
     }
 
     // 启动后静默检查新版本（可在「设置 → 关于」关闭）。失败静默忽略，不打扰用户。

@@ -3,4 +3,17 @@
     <string name="app_name">Tiny MC Server</string>
     <string name="notif_channel_name">服务器运行状态</string>
     <string name="notif_channel_desc">显示正在运行的 Minecraft 服务端状态</string>
+    <string name="widget_label">Tiny MC Server · 服务器</string>
+    <string name="widget_desc">显示所选服务器的状态、玩家与内存</string>
+    <string name="widget_pv_name">我的服务器</string>
+    <string name="widget_pv_state">运行中</string>
+    <string name="widget_pv_mem">内存</string>
+    <string name="widget_pv_mem_value">25%</string>
+    <string name="widget_pv_players">玩家</string>
+    <string name="widget_pv_players_value">2/5</string>
+    <string name="widget_pv_uptime_label">已运行</string>
+    <string name="widget_pv_uptime">86 天 4 小时</string>
+    <string name="widget_pv_disk_label">磁盘</string>
+    <string name="widget_pv_disk">1.2 GB</string>
+    <string name="widget_pv_ver">Folia 26.3 · 端口 25565</string>
 </resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Tiny MC Server · Сервер</string>
+    <string name="widget_desc">Статус, игроки и память сервера</string>
+    <string name="widget_pv_name">Мой сервер</string>
+    <string name="widget_pv_state">Работает</string>
+    <string name="widget_pv_mem">Память</string>
+    <string name="widget_pv_mem_value">25%</string>
+    <string name="widget_pv_players">Игроки</string>
+    <string name="widget_pv_players_value">2/5</string>
+    <string name="widget_pv_uptime_label">Работает</string>
+    <string name="widget_pv_uptime">86 д 4 ч</string>
+    <string name="widget_pv_disk_label">Диск</string>
+    <string name="widget_pv_disk">1.2 GB</string>
+    <string name="widget_pv_ver">Folia 26.3 · Порт 25565</string>
+</resources>

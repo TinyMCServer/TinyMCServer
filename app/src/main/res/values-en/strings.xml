@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Tiny MC Server · Server</string>
+    <string name="widget_desc">Shows status, players and memory of a server</string>
+    <string name="widget_pv_name">My Server</string>
+    <string name="widget_pv_state">Running</string>
+    <string name="widget_pv_mem">Memory</string>
+    <string name="widget_pv_mem_value">25%</string>
+    <string name="widget_pv_players">Players</string>
+    <string name="widget_pv_players_value">2/5</string>
+    <string name="widget_pv_uptime_label">Uptime</string>
+    <string name="widget_pv_uptime">86d 4h</string>
+    <string name="widget_pv_disk_label">Disk</string>
+    <string name="widget_pv_disk">1.2 GB</string>
+    <string name="widget_pv_ver">Folia 26.3 · Port 25565</string>
+</resources>

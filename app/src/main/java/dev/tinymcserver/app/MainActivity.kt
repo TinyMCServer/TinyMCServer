@@ -2,6 +2,7 @@ package dev.tinymcserver.app
 
 import android.Manifest
 import android.app.ActivityManager
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,12 +13,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.tinymcserver.app.core.storage.Settings
+import dev.tinymcserver.app.core.widget.WidgetUpdater
 import dev.tinymcserver.app.ui.AppNav
 import dev.tinymcserver.app.ui.theme.TinyTheme
 
 class MainActivity : ComponentActivity() {
+
+    /** 从桌面小组件点进来时要打开的实例 id（处理完立即清空） */
+    private val pendingInstance = mutableStateOf<String?>(null)
 
     private val notifPerm = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -31,11 +37,22 @@ class MainActivity : ComponentActivity() {
         applyWindowAppearance()
         Settings.attach(this)
         requestNotifPermissionIfNeeded()
+        pendingInstance.value = intent?.getStringExtra(WidgetUpdater.EXTRA_OPEN_INSTANCE)?.takeIf { it.isNotBlank() }
         setContent {
             TinyTheme {
-                AppNav()
+                AppNav(
+                    openInstanceId = pendingInstance.value,
+                    onOpenInstanceHandled = { pendingInstance.value = null },
+                )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val id = intent.getStringExtra(WidgetUpdater.EXTRA_OPEN_INSTANCE)
+        if (!id.isNullOrBlank()) pendingInstance.value = id
     }
 
     override fun onResume() {

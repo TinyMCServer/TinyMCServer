@@ -75,6 +75,7 @@ object UpdateChecker {
         val arr = JSONArray(fetchReleaseList(ctx))
 
         val newer = mutableListOf<ReleaseNote>()
+        val currentIsPre = suffix(currentVersion).isNotEmpty()
         var latestVersion = currentVersion
         var apkUrl: String? = null
         var pageUrl = "$REPO/releases"
@@ -86,6 +87,8 @@ object UpdateChecker {
 
             val tag = o.optString("tag_name").trim()
             if (tag.isEmpty()) continue
+            // 预发布版本（如 v1.5.0-beta）只推给正在用预发布版的用户，正式版用户不被推送
+            if (o.optBoolean("prerelease", false) && !currentIsPre) continue
             val ver = tag.trimStart('v', 'V')
             if (!isNewer(ver, currentVersion)) continue
 
@@ -160,7 +163,20 @@ object UpdateChecker {
             val q = y.getOrElse(i) { 0 }
             if (p != q) return p.compareTo(q)
         }
-        return 0
+        // 数字部分相同：带后缀（-beta 等）是预发布版，排在正式版之前
+        val sa = suffix(a)
+        val sb = suffix(b)
+        if (sa == sb) return 0
+        if (sa.isEmpty()) return 1
+        if (sb.isEmpty()) return -1
+        return sa.compareTo(sb)
+    }
+
+    /** 版本号里数字段之后的后缀，如 "1.5.0-beta" -> "beta"；正式版返回空串 */
+    private fun suffix(v: String): String {
+        val t = v.trim().trimStart('v', 'V')
+        val idx = t.indexOfAny(charArrayOf('-', '+', ' '))
+        return if (idx >= 0) t.substring(idx + 1).lowercase() else ""
     }
 
     private fun parse(v: String): List<Int> =

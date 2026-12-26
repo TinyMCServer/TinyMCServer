@@ -18,6 +18,7 @@ import dev.tinymcserver.app.core.storage.EulaManager
 import dev.tinymcserver.app.core.storage.InstanceStore
 import dev.tinymcserver.app.core.storage.Paths
 import dev.tinymcserver.app.core.storage.ServerProperties
+import dev.tinymcserver.app.core.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +50,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refresh() {
         _instances.value = InstanceStore.load(ctx)
+        // 实例增删改名后同步刷新桌面小组件
+        runCatching { WidgetUpdater.updateAll(ctx) }
     }
 
     fun toast(msg: String) { _message.tryEmit(msg) }

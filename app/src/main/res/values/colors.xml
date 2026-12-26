@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 小组件文字颜色（浅色：白玻璃底上深色字） -->
+    <color name="widget_text">#E6161C24</color>
+    <color name="widget_sub">#99161C24</color>
+    <color name="widget_dim">#73161C24</color>
+    <color name="widget_track">#22161C24</color>
+    <color name="widget_ring_mem">#FF5FA843</color>
+    <color name="widget_ring_players">#FF1E9BB8</color>
+    <color name="widget_ring_amber">#FFD08A1E</color>
+    <color name="widget_ring_red">#FFD1493F</color>
+    <color name="widget_btn_text">#FFFFFFFF</color>
+</resources>

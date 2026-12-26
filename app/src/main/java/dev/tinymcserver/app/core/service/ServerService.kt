@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import dev.tinymcserver.app.core.i18n.t
+import dev.tinymcserver.app.core.widget.WidgetUpdater
 
 /** 服务端运行期间的前台服务，持有 WakeLock + WifiLock 保活 */
 class ServerService : Service() {
@@ -87,6 +88,8 @@ class ServerService : Service() {
                 val nm = getSystemService(NotificationManager::class.java)
                 nm.notify(NOTIF_ID, buildNotification())
             }
+            // 同步刷新桌面小组件（玩家数 / 内存 / 运行时长 / 状态都在这里推给小组件）
+            runCatching { WidgetUpdater.updateAll(this) }
             delay(2000)
         }
     }
@@ -160,6 +163,7 @@ class ServerService : Service() {
 
     override fun onDestroy() {
         loopJob?.cancel()
+        runCatching { WidgetUpdater.updateAll(this) }
         runCatching { wakeLock?.release() }
         runCatching { wifiLock?.release() }
         super.onDestroy()
