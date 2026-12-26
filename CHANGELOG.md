@@ -16,9 +16,9 @@
 
 - 版本号 `1.4.9` → `1.5.0-beta`（versionCode 25）。
 
-祝大家圣诞节快乐！约跨年的那一天晚上还会再发一个版本。
+**最后：祝大家圣诞节快乐！约跨年的那一天晚上还会再发一个版本。**
 
-Merry Christmas! Another version is planned for New Year's Eve night.
+**Finally:Merry Christmas! Another version is planned for New Year's Eve night.**
 
 
 ---
