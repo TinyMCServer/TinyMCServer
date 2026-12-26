@@ -47,11 +47,11 @@
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "Minecraft Server Launcher",
   "operatingSystem": "Android 8.0 (API 26) 及以上",
-  "softwareVersion": "1.4.9",
+  "softwareVersion": "1.5.0-beta",
   "fileSize": "112.1 MB",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "url": "https://tinymcserver.quest.l.cd/",
-  "downloadUrl": "https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.4.9/TinyMCserver-1.4.9.apk",
+  "downloadUrl": "https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk",
   "codeRepository": "https://github.com/TinyMCServer/TinyMCServer",
   "programmingLanguage": "Kotlin",
   "author": {
@@ -69,6 +69,7 @@
     "实时控制台：日志、命令、就绪检查、崩溃诊断",
     "文件管理：编辑 server.properties（中文标签）与文本文件",
     "插件 / 模组管理：从 Modrinth 搜索安装，带完整性校验（Fabric 实例自动切换为模组）",
+    "桌面小组件：单实例卡片显示状态 / 玩家 / 内存 / 运行时长，一键启动与停止",
     "实例备份还原与白名单 / OP / 封禁管理",
     "存储用量：世界 / 数据包 / 插件 / 备份 / 日志 / 服务端与其他分类统计，旧备份与日志可清理",
     "皮肤工坊：种子 + 风格确定性生成 64×64 皮肤，可导出 PNG",
@@ -280,6 +281,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
       <a href="#features">特性</a>
       <a href="#start">快速开始</a>
       <a href="#server">服务端</a>
+      <a href="#widget">桌面小组件</a>
       <a href="#skin">皮肤工坊</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -308,14 +310,14 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
 
 <!-- Hero -->
 <div class="wrap hero">
-  <span class="badge">● v1.4.9 · 开源免费</span>
+  <span class="badge">● v1.5.0-beta · 开源免费</span>
   <h1>在手机上跑 <span class="g">Minecraft Java 版</span><br>服务端</h1>
   <p class="sub">
     内置精简后的 OpenJDK 运行时，可让 Android 设备直接创建并运行
     Vanilla、Paper、Purpur、Folia、Gale、Fabric 服务端 —— 不需要 root，不依赖 Termux，也不涉及任何客户端渲染。
   </p>
   <div class="cta">
-    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.4.9/TinyMCserver-1.4.9.apk">
+    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk">
       ↓ 下载 APK（112.1 MB）
     </a>
     <a class="btn btn-s" href="https://github.com/TinyMCServer/TinyMCServer">查看源码</a>
@@ -338,6 +340,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
         <span class="ic">⚡</span>
         <h3>一键创建实例</h3>
         <p>选择服务端类型与游戏版本，自动匹配运行时、自动下载对应服务端 jar。</p>
+      </div>
+      <div class="card">
+        <span class="ic">☕</span>
+        <h3>内置运行时</h3>
+        <p>内置 JRE 17 / 21 / 25 三套精简 OpenJDK 运行时，按游戏版本自动匹配，无需安装 Java 或 Termux。</p>
       </div>
       <div class="card">
         <span class="ic">🖥️</span>
@@ -368,6 +375,11 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
         <span class="ic">🎨</span>
         <h3>皮肤工坊</h3>
         <p>以「种子 + 风格」确定性生成 64×64 皮肤，可导出 PNG。</p>
+      </div>
+      <div class="card">
+        <span class="ic">📌</span>
+        <h3>桌面小组件</h3>
+        <p>单实例卡片，毛玻璃样式，2×2 与 4×2 两种尺寸自动切换：显示内存 / 玩家圆环、在线玩家、运行时长与磁盘占用，一键启动 / 停止，点卡片直达控制台。</p>
       </div>
       <div class="card">
         <span class="ic">🔒</span>
@@ -487,6 +499,27 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
   </div>
 </section>
 
+<!-- 桌面小组件 -->
+<section id="widget">
+  <div class="wrap">
+    <h2>桌面小组件</h2>
+    <p class="lead">一张「单实例卡片」盯住一个服务端实例，毛玻璃样式，跟随系统深 / 浅色。添加时选择要显示的实例，卡片大小可自由拉伸，2×2 与 4×2 之间会自动切换布局。</p>
+    <div class="tw" style="margin-bottom:18px">
+      <table>
+        <thead><tr><th>尺寸</th><th>显示内容</th></tr></thead>
+        <tbody>
+          <tr><td><b>2×2</b></td><td>顶部绿点 + 实例名；中间内存圆环（环内为百分比与「内存」）；底部一行「玩家 2/5 · 已运行 86 天 4 小时」。</td></tr>
+          <tr><td><b>4×2</b></td><td>顶部绿点 + 实例名 + 状态胶囊；左侧内存环与玩家环；右侧「已运行」「磁盘」两行；最右侧圆形启动 / 停止按钮；底部「服务端类型 版本 · 端口」。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <img src="widget-cards.jpg" alt="桌面小组件：左侧 4×2，右侧 2×2" loading="lazy" style="display:block;width:100%;max-width:920px;height:auto;margin:0 auto 14px;border-radius:18px;border:1px solid var(--line)">
+    <p style="font-size:13.5px;color:var(--fg3);text-align:center">
+      上图为实际桌面效果：左侧 4×2，右侧 2×2。运行时长按秒 / 分 / 小时 / 天 / 个月 / 年显示；磁盘占用后台扫描完成后刷新；点击卡片直接进入该实例的控制台。
+    </p>
+  </div>
+</section>
+
 <!-- FAQ -->
 <section id="faq">
   <div class="wrap">
@@ -527,8 +560,8 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
   <h2 style="margin-bottom:10px">现在就在手机上开一局</h2>
   <p class="lead" style="margin-bottom:24px">下载 APK，四步建服，把世界装进口袋。</p>
   <div class="cta">
-    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.4.9/TinyMCserver-1.4.9.apk">
-      ↓ 下载 v1.4.9 APK
+    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk">
+      ↓ 下载 v1.5.0-beta APK
     </a>
     <a class="btn btn-s" href="https://github.com/TinyMCServer/TinyMCServer/releases">所有版本</a>
   </div>
