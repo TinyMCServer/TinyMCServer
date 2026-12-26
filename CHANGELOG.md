@@ -5,6 +5,24 @@
 
 ---
 
+## [1.5.0-beta] — 2026-12-26
+
+### 新增 / Added
+
+- **桌面小组件（单实例卡片）**：毛玻璃风格，跟随系统深 / 浅色；添加时选择实例，2×2 与 4×2 两种布局随尺寸自动切换，显示内存 / 玩家圆环、运行时长与磁盘占用，4×2 带一键启动 / 停止按钮；点卡片直达控制台。
+  **Home screen widget (single-instance card)**: frosted-glass style following system light / dark mode; pick an instance when adding it. 2×2 and 4×2 layouts switch with the widget size, showing memory / players rings, uptime and disk usage; 4×2 adds a start / stop button. Tap the card to open the console.
+
+### 变更 / Changed
+
+- 版本号 `1.4.9` → `1.5.0-beta`（versionCode 25）。
+
+祝大家圣诞节快乐！约跨年的那一天晚上还会再发一个版本。
+
+Merry Christmas! Another version is planned for New Year's Eve night.
+
+
+---
+
 ## [1.4.9] — 2026-12-19
 
 ### 新增 / Added
@@ -224,7 +242,7 @@
 - **日志时间戳改为设备本地时区**：Android 上没有 `/etc/localtime`，服务端进程和 frp 客户端都取不到系统时区，日志时间一律按 UTC 打印——中国差 8 小时、欧美差 1~2 小时，看日志判断「什么时候出的问题」很容易看错。现在服务端控制台与 frp 控制台显示的都是设备本地时间，换到其他时区的设备、或遇到夏令时切换都自动跟随，不需要任何设置。
   **Log timestamps follow the device time zone**: Android has no `/etc/localtime`, so both the server process and the frp client fell back to UTC — 8 hours off in China, 1–2 hours off in Europe/US, making it easy to misread when something happened. The server console and the frp console now show the device's local time, following the local zone automatically on devices elsewhere and across daylight-saving switches, with no configuration needed.
 - **其余环境告警同样不再刷屏**：Android 上还有一些绕不开的系统限制 —— oshi 读不到 `/proc/stat`、`/etc/os-release` 这类被 SELinux 限制或根本不存在的文件，jline 也会提示终端能力不可用。这些告警会和 JNA 相关的告警一起，在服务器就绪时汇总成一行提示，原文仍保存在实例目录的 `logs/android-noise.log` 里，不再用红色盖住真正需要关注的错误。
-  **Other environment warnings no longer flood the console**: some limits cannot be worked around on Android — oshi cannot read files such as `/proc/stat` or `/etc/os-release` (blocked by SELinux or simply absent), and jline reports that advanced terminal features are unavailable. These warnings, along with the JNA ones, are summarised into a single line once the server is ready, while the original text is kept in `logs/android-noise.log`, so real errors are no longer buried in red.
+  **Other environment warnings no longer flood the console**: some limits cannot be worked around on Android — oshi cannot read files such as `/proc/stat` or `/etc/os-release` (blocked by SELinux or simply absent), and jline reports that advanced terminnd on Android — oshi cannot read files such as `/proc/stat` or `/etc/os-release` (blocked by SELinux or simply absent), and jline reports that advanced terminal features are unavailable. These warnings, along with the JNA ones, are summarised into a single line once the server is ready, while the original text is kept in `logs/android-noise.log`, so real errors are no longer buried in red.
 
 ### 变更 / Changed
 

@@ -31,6 +31,7 @@ It bundles a trimmed OpenJDK runtime so the device can create and run Vanilla, P
 - **Storage usage**: left of "Backup" in the console, measured per instance — World / Datapacks / Plugins / Backups / Logs / Server and other. Tap a band on the bar or a row in the list to see that category's size and share. Old backups can be trimmed to the newest 3 in one tap and logs cleared entirely, with the freed space reported right away.
 - **Skin Forge**: deterministically generate a 64×64 Minecraft Java skin from a "seed + style", exportable as PNG.
 - **frp tunneling**: expose the phone-hosted server to the internet, configurable via form / TOML / INI, and auto-started together with the server.
+- **Home screen widget (single-instance card)**: frosted-glass style following system light / dark mode. Two layouts switch with the widget size: 2×2 shows a memory ring and a players / uptime line; 4×2 shows a state pill, memory and players rings, uptime, disk usage and a one-tap start / stop button. Tap the card to open that instance's console.
 - **Background reliability**: foreground service + WakeLock + WifiLock + battery-optimization whitelist guidance.
 - **Multilingual**: the UI and `server.properties` labels support Chinese / English / Français / Español / Русский; auto-detected on first launch and switchable in Settings.
 - **Hide from recents**: an opt-in setting (off by default) that removes the app from the system recents list.
@@ -73,24 +74,6 @@ A Fabric server downloads the vanilla server and its libraries on first launch; 
 
 A mirror or proxy prefix can be configured under "Settings → Advanced". Gale's jar is only published on GitHub Releases, which may be slow or unreachable from some networks — fill in a "GitHub proxy prefix" (e.g. `https://gh-proxy.com/`) on the same page, or use Paper / Purpur / Folia instead.
 
-## Skin Forge
-
-A built-in skin generator that produces 64×64 dual-layer skins for Minecraft Java Edition.
-
-**Entry point**: top-right of the home screen (left of the settings button).
-
-**Usage**:
-
-1. Enter any **seed** (or tap "Reroll" to generate one at random);
-2. Choose a **style** (or "Auto");
-3. Preview the result live, and **export it as a PNG**.
-
-The same "seed + style" always produces the same skin, making them easy to share and reproduce.
-
-**Styles**: Adventurer / Hoodie / Knight / Mage / Ranger / Cyber / Ninja / Street, plus "Auto".
-
-**Implementation**: constraint-based procedural generation — an xorshift32 PRNG drives the randomness, with hue-harmony relationships, saturation / lightness guards and lightness-contrast checks constraining the palette. Written purely in Kotlin, with no third-party code.
-
 ## Bundled runtime (JRE)
 
 Three versions of the OpenJDK runtime (aarch64) are bundled and matched to game versions. They come from the official Termux repository and are distributed with the APK as mere aggregation; see [`NOTICE`](NOTICE) for copyright and origin.
@@ -109,6 +92,37 @@ To reduce size and keep dependencies clean, the upstream runtime is trimmed and 
 - **`libandroid-spawn`** — provides `posix_spawn` to the JVM (uses the system implementation where available, falling back to a built-in one on older systems).
 
 The sources of both libraries are in [`tools/jrelibs/`](tools/jrelibs/) (GNU Affero General Public License v3.0) and are cross-compiled with Zig.
+
+## Skin Forge
+
+A built-in skin generator that produces 64×64 dual-layer skins for Minecraft Java Edition.
+
+**Entry point**: top-right of the home screen (left of the settings button).
+
+**Usage**:
+
+1. Enter any **seed** (or tap "Reroll" to generate one at random);
+2. Choose a **style** (or "Auto");
+3. Preview the result live, and **export it as a PNG**.
+
+The same "seed + style" always produces the same skin, making them easy to share and reproduce.
+
+**Styles**: Adventurer / Hoodie / Knight / Mage / Ranger / Cyber / Ninja / Street, plus "Auto".
+
+**Implementation**: constraint-based procedural generation — an xorshift32 PRNG drives the randomness, with hue-harmony relationships, saturation / lightness guards and lightness-contrast checks constraining the palette. Written purely in Kotlin, with no third-party code.
+
+## Home screen widget
+
+The home screen widget is a single-instance card: one card follows one server instance, in a frosted-glass style that matches the system light / dark mode. Pick which instance to show when adding it; the card can be resized freely and switches layouts between 2×2 and 4×2.
+
+| Size | What it shows |
+| --- | --- |
+| **2×2** | Green dot + instance name at the top; a memory ring in the middle (percentage and "Memory" inside); one line of "Players 2/5 · up 86 d 4 h" at the bottom. |
+| **4×2** | Green dot + instance name + state pill at the top; memory ring and players ring on the left; "Uptime" and "Disk" lines on the right; a round start / stop button at the far right; "server type version · port" at the bottom. |
+
+Uptime is shown in seconds / minutes / hours / days / months / years. Disk usage is scanned in the background and refreshes once ready (shows `–` first). Tapping the card opens that instance's console.
+
+![Home screen widget: 4×2 on the left, 2×2 on the right](widget-cards.jpg)
 
 ## frp tunneling
 
