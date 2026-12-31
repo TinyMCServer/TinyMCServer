@@ -113,11 +113,12 @@ The same "seed + style" always produces the same skin, making them easy to share
 
 ## Home screen widget
 
-The home screen widget is a single-instance card: one card follows one server instance, in a frosted-glass style that matches the system light / dark mode. Pick which instance to show when adding it; the card can be resized freely and switches layouts between 2×2 and 4×2.
+The home screen widget is a single-instance card: one card follows one server instance, in a frosted-glass style that matches the system light / dark mode. Pick which instance to show when adding it; the card can be resized freely and switches layouts between 2×2, 3×2 and 4×2; on tablets the 3×2 uses the 4×2 wide card.
 
 | Size | What it shows |
 | --- | --- |
 | **2×2** | Green dot + instance name at the top; a memory ring in the middle (percentage and "Memory" inside); one line of "Players 2/5 · up 86 d 4 h" at the bottom. |
+| **3×2 (phone)** | Green dot + instance name + state pill at the top; two large stats (players 2/5, memory 33%); an "up 10 m 55 s · 272.0 MB" line plus a small start / stop button at the bottom. |
 | **4×2** | Green dot + instance name + state pill at the top; memory ring and players ring on the left; "Uptime" and "Disk" lines on the right; a round start / stop button at the far right; "server type version · port" at the bottom. |
 
 Uptime is shown in seconds / minutes / hours / days / months / years. Disk usage is scanned in the background and refreshes once ready (shows `–` first). Tapping the card opens that instance's console.

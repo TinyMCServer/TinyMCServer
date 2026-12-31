@@ -5,6 +5,34 @@
 
 ---
 
+## [1.5.0] — 2027-01-01 00:00:00（UTC+8）
+
+### 新增 / Added
+
+- **桌面小组件（单实例卡片）**：毛玻璃风格，跟随系统深 / 浅色，添加时选择要显示的实例。
+  - 2×2：顶栏 + 内存圆环 + 一行「玩家 / 已运行」；
+  - 3×2（手机）：大号「玩家」与「内存」两栏 + 一行「已运行 · 磁盘」+ 小启停按钮；
+  - 4×2：内存环 + 玩家环 +「已运行 / 磁盘」两行 + 圆形启停按钮 + 底部服务端类型与端口；
+  - 平板（sw ≥ 600dp）：2×2 用 2×2 卡片，3×2 用 4×2 宽卡；
+  - 运行时长按秒 / 分 / 小时 / 天 / 个月 / 年显示；点卡片直达该实例控制台，实例被删除时有兜底提示。
+
+  **Home screen widget (single-instance card)**: frosted-glass style that follows the system light / dark mode; pick which instance to show when adding it.
+  - 2×2: header + memory ring + one "players / uptime" line;
+  - 3×2 (phone): two large stats (players, memory) + an "uptime · disk" line + a small start / stop button;
+  - 4×2: memory ring + players ring + "uptime / disk" lines + a round start / stop button + a server type and port footer;
+  - tablets (sw ≥ 600dp): 2×2 shows the 2×2 card, 3×2 shows the 4×2 wide card;
+  - uptime is shown in seconds / minutes / hours / days / months / years; tapping the card opens that instance's console, and deleted instances get a fallback state.
+
+### 变更 / Changed
+
+- 版本号 `1.4.9` → `1.5.0`（versionCode 26）。
+
+**最后：祝大家新年快乐！**
+
+**Finally:Happy New Year!**
+
+---
+
 ## [1.5.0-beta] — 2026-12-26
 
 ### 新增 / Added
