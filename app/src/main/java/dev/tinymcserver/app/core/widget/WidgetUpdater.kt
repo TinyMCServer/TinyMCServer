@@ -37,7 +37,9 @@ object WidgetUpdater {
 
     private const val PREFS = "tinymc_widgets"
     private const val KEY_PREFIX = "instance_"
-    private const val WIDE_MIN_WIDTH_DP = 240
+    /** 宽度分档：2×2 约 152dp，3×2 约 232dp，4×2 约 320dp */
+    private const val MEDIUM_MIN_WIDTH_DP = 195
+    private const val WIDE_MIN_WIDTH_DP = 275
 
     /** 点击卡片打开控制台时传给 MainActivity 的 extra */
     const val EXTRA_OPEN_INSTANCE = "open_instance"
@@ -97,20 +99,37 @@ object WidgetUpdater {
         val instances = runCatching { InstanceStore.load(app) }.getOrDefault(mutableListOf())
         for (id in ids) {
             val views = runCatching {
-                if (isWide(app, mgr, id)) buildWide(app, id, instances)
-                else buildSmall(app, id, instances)
+                when (sizeMode(app, mgr, id)) {
+                    SizeMode.WIDE -> buildWide(app, id, instances)
+                    SizeMode.MEDIUM -> buildMedium(app, id, instances)
+                    SizeMode.SMALL -> buildSmall(app, id, instances)
+                }
             }.getOrNull() ?: continue
             runCatching { mgr.updateAppWidget(id, views) }
         }
     }
 
-    /** 4×2 宽卡？按桌面给的小组件可选宽度判断（2×2 约 152dp，4×2 约 320dp） */
-    private fun isWide(ctx: Context, mgr: AppWidgetManager, widgetId: Int): Boolean {
-        val opt = runCatching { mgr.getAppWidgetOptions(widgetId) }.getOrNull() ?: return false
-        val maxW = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+    private enum class SizeMode { SMALL, MEDIUM, WIDE }
+
+    /**
+     * 按桌面上报的宽度给小组件分档。
+     *
+     * OPTION_APPWIDGET_MIN_WIDTH 是竖屏（窄方向）宽度、MAX_WIDTH 是横屏（宽方向）宽度，
+     * 各桌面报得并不统一；取两者中较小的那个作为分档依据，避免横屏值把 3 列抬进 4×2 档。
+     * 2×2 约 152dp、3×2 约 232dp、4×2 约 320dp。
+     */
+    private fun sizeMode(ctx: Context, mgr: AppWidgetManager, widgetId: Int): SizeMode {
+        val opt = runCatching { mgr.getAppWidgetOptions(widgetId) }.getOrNull() ?: return SizeMode.SMALL
         val minW = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-        val w = maxOf(maxW, minW)
-        return w >= WIDE_MIN_WIDTH_DP
+        val maxW = opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val w = listOf(minW, maxW).filter { it > 0 }.minOrNull() ?: return SizeMode.SMALL
+        // 平板（sw ≥ 600dp）没有中卡：3 列及以上一律用宽卡，只有 2 列用小卡；中卡专属手机 3×2
+        val isTablet = ctx.resources.configuration.smallestScreenWidthDp >= 600
+        return when {
+            w >= WIDE_MIN_WIDTH_DP -> SizeMode.WIDE
+            w >= MEDIUM_MIN_WIDTH_DP -> if (isTablet) SizeMode.WIDE else SizeMode.MEDIUM
+            else -> SizeMode.SMALL
+        }
     }
 
     // ---------------- 公共数据 ----------------
@@ -226,6 +245,68 @@ object WidgetUpdater {
             else -> "${s.stateText} · ${t("点击卡片进入控制台")}"
         }
         views.setTextViewText(R.id.widget_bottom_line, bottom)
+        return views
+    }
+
+    /** 3×2 中卡：大号玩家 / 内存数字 + 底部一行时长·磁盘 + 小启停按钮 */
+    private fun buildMedium(app: Context, widgetId: Int, instances: List<ServerInstance>): RemoteViews {
+        val views = RemoteViews(app.packageName, R.layout.widget_medium)
+        val instId = boundInstanceId(app, widgetId)
+        val s = snapshot(app, instId, instances)
+        val running = s.state == InstanceState.RUNNING
+        views.setOnClickPendingIntent(R.id.widget_root, openConsoleIntent(app, widgetId, s.inst))
+
+        views.setTextViewText(R.id.widget_dot, "●")
+        views.setTextColor(R.id.widget_dot, dotColor(app, s.state))
+        views.setTextViewText(R.id.widget_name, s.inst?.config?.name ?: t("实例已删除"))
+
+        // 状态胶囊
+        if (s.inst == null) {
+            views.setViewVisibility(R.id.widget_state_pill, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.widget_state_pill, View.VISIBLE)
+            views.setTextViewText(R.id.widget_state_pill, s.stateText)
+            views.setInt(R.id.widget_state_pill, "setBackgroundResource", stateCapRes(s.state))
+        }
+
+        // 大号数字：玩家 / 内存
+        views.setTextViewText(R.id.widget_players_value, if (running) "${s.players}/${s.maxPlayers}" else "–")
+        views.setTextViewText(R.id.widget_players_label, t("玩家"))
+        val memFrac = if (s.memMaxMb > 0) (s.memUsedMb.toFloat() / s.memMaxMb) else 0f
+        views.setTextViewText(R.id.widget_mem_value, if (running) "${(memFrac * 100).roundToInt()}%" else "–")
+        views.setTextColor(
+            R.id.widget_mem_value,
+            if (running && memFrac >= 0.95f) app.getColor(R.color.widget_ring_red)
+            else app.getColor(R.color.widget_text)
+        )
+        views.setTextViewText(R.id.widget_mem_label, t("内存"))
+
+        // 底部一行：已运行 · 磁盘
+        val bottom = when {
+            s.inst == null -> t("点击卡片打开应用")
+            running -> t("已运行") + " " + formatUptime(s.uptimeMs) + " · " + s.diskText
+            else -> s.stateText + " · " + t("点击卡片进入控制台")
+        }
+        views.setTextViewText(R.id.widget_bottom_line, bottom)
+
+        // 小启停按钮
+        when {
+            s.inst == null || s.state == InstanceState.STARTING || s.state == InstanceState.STOPPING -> {
+                views.setViewVisibility(R.id.widget_action, View.GONE)
+            }
+            running -> {
+                views.setViewVisibility(R.id.widget_action, View.VISIBLE)
+                views.setInt(R.id.widget_action, "setBackgroundResource", R.drawable.widget_btn_stop)
+                views.setImageViewResource(R.id.widget_action, R.drawable.ic_widget_stop)
+                views.setOnClickPendingIntent(R.id.widget_action, actionIntent(app, widgetId, ACTION_STOP))
+            }
+            else -> { // STOPPED / CRASHED
+                views.setViewVisibility(R.id.widget_action, View.VISIBLE)
+                views.setInt(R.id.widget_action, "setBackgroundResource", R.drawable.widget_btn)
+                views.setImageViewResource(R.id.widget_action, R.drawable.ic_widget_play)
+                views.setOnClickPendingIntent(R.id.widget_action, actionIntent(app, widgetId, ACTION_START))
+            }
+        }
         return views
     }
 

@@ -3,6 +3,7 @@
     android:configure="dev.tinymcserver.app.ui.WidgetConfigActivity"
     android:description="@string/widget_desc"
     android:initialLayout="@layout/widget_small"
+    android:maxResizeHeight="170dp"
     android:minWidth="120dp"
     android:minHeight="120dp"
     android:previewImage="@drawable/widget_preview"
