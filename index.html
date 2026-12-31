@@ -47,11 +47,11 @@
   "applicationCategory": "UtilitiesApplication",
   "applicationSubCategory": "Minecraft Server Launcher",
   "operatingSystem": "Android 8.0 (API 26) 及以上",
-  "softwareVersion": "1.5.0-beta",
+  "softwareVersion": "1.5.0",
   "fileSize": "112.1 MB",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "url": "https://tinymcserver.quest.l.cd/",
-  "downloadUrl": "https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk",
+  "downloadUrl": "https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0/TinyMCserver-1.5.0.apk",
   "codeRepository": "https://github.com/TinyMCServer/TinyMCServer",
   "programmingLanguage": "Kotlin",
   "author": {
@@ -310,14 +310,14 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
 
 <!-- Hero -->
 <div class="wrap hero">
-  <span class="badge">● v1.5.0-beta · 开源免费</span>
+  <span class="badge">● v1.5.0 · 开源免费</span>
   <h1>在手机上跑 <span class="g">Minecraft Java 版</span><br>服务端</h1>
   <p class="sub">
     内置精简后的 OpenJDK 运行时，可让 Android 设备直接创建并运行
     Vanilla、Paper、Purpur、Folia、Gale、Fabric 服务端 —— 不需要 root，不依赖 Termux，也不涉及任何客户端渲染。
   </p>
   <div class="cta">
-    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk">
+    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0/TinyMCserver-1.5.0.apk">
       ↓ 下载 APK（112.1 MB）
     </a>
     <a class="btn btn-s" href="https://github.com/TinyMCServer/TinyMCServer">查看源码</a>
@@ -379,7 +379,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
       <div class="card">
         <span class="ic">📌</span>
         <h3>桌面小组件</h3>
-        <p>单实例卡片，毛玻璃样式，2×2 与 4×2 两种尺寸自动切换：显示内存 / 玩家圆环、在线玩家、运行时长与磁盘占用，一键启动 / 停止，点卡片直达控制台。</p>
+        <p>单实例卡片，毛玻璃样式，2×2 / 3×2 / 4×2 随卡片尺寸自动切换：显示内存 / 玩家圆环（手机 3×2 为大号玩家与内存数字）、在线玩家、运行时长与磁盘占用，一键启动 / 停止，点卡片直达控制台。平板 3×2 显示 4×2 宽卡。</p>
       </div>
       <div class="card">
         <span class="ic">🔒</span>
@@ -503,12 +503,13 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
 <section id="widget">
   <div class="wrap">
     <h2>桌面小组件</h2>
-    <p class="lead">一张「单实例卡片」盯住一个服务端实例，毛玻璃样式，跟随系统深 / 浅色。添加时选择要显示的实例，卡片大小可自由拉伸，2×2 与 4×2 之间会自动切换布局。</p>
+    <p class="lead">一张「单实例卡片」盯住一个服务端实例，毛玻璃样式，跟随系统深 / 浅色。添加时选择要显示的实例，卡片大小可自由拉伸，2×2、3×2、4×2 之间会自动切换布局；平板上的 3×2 使用 4×2 宽卡。</p>
     <div class="tw" style="margin-bottom:18px">
       <table>
         <thead><tr><th>尺寸</th><th>显示内容</th></tr></thead>
         <tbody>
           <tr><td><b>2×2</b></td><td>顶部绿点 + 实例名；中间内存圆环（环内为百分比与「内存」）；底部一行「玩家 2/5 · 已运行 86 天 4 小时」。</td></tr>
+          <tr><td><b>3×2（手机）</b></td><td>顶部绿点 + 实例名 + 状态胶囊；大号「玩家 2/5」与「内存 33%」两栏；底部一行「已运行 10 分 55 秒 · 272.0 MB」+ 小启停按钮。</td></tr>
           <tr><td><b>4×2</b></td><td>顶部绿点 + 实例名 + 状态胶囊；左侧内存环与玩家环；右侧「已运行」「磁盘」两行；最右侧圆形启动 / 停止按钮；底部「服务端类型 版本 · 端口」。</td></tr>
         </tbody>
       </table>
@@ -560,8 +561,8 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:13.5px;color:va
   <h2 style="margin-bottom:10px">现在就在手机上开一局</h2>
   <p class="lead" style="margin-bottom:24px">下载 APK，四步建服，把世界装进口袋。</p>
   <div class="cta">
-    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0-beta/TinyMCserver-1.5.0-beta.apk">
-      ↓ 下载 v1.5.0-beta APK
+    <a class="btn btn-p" href="https://github.com/TinyMCServer/TinyMCServer/releases/download/v1.5.0/TinyMCserver-1.5.0.apk">
+      ↓ 下载 v1.5.0 APK
     </a>
     <a class="btn btn-s" href="https://github.com/TinyMCServer/TinyMCServer/releases">所有版本</a>
   </div>
