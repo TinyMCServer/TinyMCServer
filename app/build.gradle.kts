@@ -31,8 +31,9 @@ android {
         // 关键：Android 10+ 中 targetSdk>=29 的应用被禁止 exec 私有目录内的文件（W^X）。
         // 内置 JRE 必须从私有目录执行 java，因此保持 targetSdk=28 走兼容域（Termux 同款方案）。
         targetSdk = 28
-        versionCode = 26
-        versionName = "1.5.0"
+        // CI 构建时由 release tag 注入；本地构建保留默认值
+        versionCode = providers.gradleProperty("APP_VERSION_CODE").getOrElse("26").toInt()
+        versionName = providers.gradleProperty("APP_VERSION_NAME").getOrElse("1.5.0")
         vectorDrawables { useSupportLibrary = true }
     }
 

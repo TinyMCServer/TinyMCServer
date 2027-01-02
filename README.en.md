@@ -123,7 +123,7 @@ The home screen widget is a single-instance card: one card follows one server in
 
 Uptime is shown in seconds / minutes / hours / days / months / years. Disk usage is scanned in the background and refreshes once ready (shows `–` first). Tapping the card opens that instance's console.
 
-![Home screen widget: 4×2 on the left, 2×2 on the right](widget-cards.jpg)
+![Home screen widget: 4×2 on the left, 2×2 on the right](docs/widget-cards.jpg)
 
 ## frp tunneling
 

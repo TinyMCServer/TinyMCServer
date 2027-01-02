@@ -1,0 +1,114 @@
+name: Build Release APK
+
+# 发布 Release 时构建并从 tag 注入版本号；tag 形如 v1.5.0
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Resolve version from tag
+        id: ver
+        shell: bash
+        run: |
+          TAG="${{ github.event.release.tag_name || github.ref_name }}"
+          VER="${TAG#v}"
+          if ! [[ "$VER" =~ ^[0-9]+(\.[0-9]+){1,3}$ ]]; then
+            echo "::error::tag 必须为 v<版本号>（如 v1.5.0），当前：$TAG"
+            exit 1
+          fi
+          IFS='.' read -r MAJOR MINOR PATCH EXTRA <<< "$VER"
+          CODE=$((MAJOR * 1000000 + MINOR * 10000 + ${PATCH:-0} * 100 + ${EXTRA:-0}))
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$VER" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$TAG" > release-tag.txt
+          echo "版本：versionName=$VER, versionCode=$CODE"
+
+      - name: Prepare signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::缺少发布签名 Secrets：RELEASE_KEYSTORE_BASE64 / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD"
+            exit 1
+          fi
+          KS="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          cat > local.properties <<EOF
+          RELEASE_STORE_FILE=$KS
+          RELEASE_STORE_PASSWORD=$STORE_PASSWORD
+          RELEASE_KEY_ALIAS=$KEY_ALIAS
+          RELEASE_KEY_PASSWORD=$KEY_PASSWORD
+          EOF
+
+      - name: Build APK
+        env:
+          APP_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          APP_VERSION_CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          gradle assembleRelease --no-daemon \
+            -PAPP_VERSION_NAME="$APP_VERSION_NAME" \
+            -PAPP_VERSION_CODE="$APP_VERSION_CODE"
+
+      - name: Rename APK
+        env:
+          VER: ${{ steps.ver.outputs.name }}
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK" ]; then
+            echo "::error::未找到构建产物 $APK"
+            exit 1
+          fi
+          mv "$APK" "app/build/outputs/apk/release/TinyMCserver-${VER}.apk"
+          ls -lh "app/build/outputs/apk/release/TinyMCserver-${VER}.apk"
+
+      - name: Upload APK to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.ver.outputs.tag }}
+          VER: ${{ steps.ver.outputs.name }}
+        shell: bash
+        run: |
+          gh release upload "$TAG" "app/build/outputs/apk/release/TinyMCserver-${VER}.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinyMCserver-${{ steps.ver.outputs.name }}
+          path: app/build/outputs/apk/release/TinyMCserver-${{ steps.ver.outputs.name }}.apk
+
+      - name: Upload release tag for mirror workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-tag
+          path: release-tag.txt

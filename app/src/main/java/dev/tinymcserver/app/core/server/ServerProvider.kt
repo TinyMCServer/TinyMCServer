@@ -141,7 +141,7 @@ object ServerProvider {
             ?: throw RuntimeException(t("vanilla %s 无服务端下载", version))
     }
 
-    // ---------------- Paper / Folia (fill v3) ----------------
+    // ---------------- Paper / Folia (fill Meta v3) ----------------
     private fun paperVersions(project: String): List<String> {
         val root = json.parseToJsonElement(Http.get("$PAPER_API/projects/$project")).jsonObject
         val versions = root["versions"]?.jsonObject
@@ -156,32 +156,42 @@ object ServerProvider {
         return out
     }
 
-    private fun paperDownload(project: String, version: String): ServerDownload {
-        val arr = json.parseToJsonElement(
-            Http.get("$PAPER_API/projects/$project/versions/$version/builds")
-        ).jsonArray
-        val latest = arr.maxByOrNull { it.jsonObject["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: -1 }
+    /** Meta v3 的 /builds/latest 直接给出最新构建；老接口 /builds 作为回退。 */
+    private fun paperLatestBuild(project: String, version: String): JsonObject {
+        if (version.isBlank()) {
+            throw RuntimeException(t("请先选择 MC 版本，再下载 %s 服务端", project))
+        }
+        val base = "$PAPER_API/projects/$project/versions/$version/builds"
+        val latest = runCatching {
+            json.parseToJsonElement(Http.get("$base/latest")).jsonObject
+        }.getOrNull()
+        if (latest != null && latest["downloads"]?.jsonObject?.containsKey("server:default") == true) {
+            return latest
+        }
+        val arr = json.parseToJsonElement(Http.get(base)).jsonArray
+        return arr.maxByOrNull { it.jsonObject["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: -1 }
+            ?.jsonObject
             ?: throw RuntimeException(t("%s %s 无构建", project, version))
-        val d = latest.jsonObject["downloads"]?.jsonObject?.get("server:default")?.jsonObject
+    }
+
+    private fun paperDownload(project: String, version: String): ServerDownload {
+        val latest = paperLatestBuild(project, version)
+        val d = latest["downloads"]?.jsonObject?.get("server:default")?.jsonObject
             ?: throw RuntimeException(t("%s %s 无下载地址", project, version))
         return ServerDownload(
             url = d["url"]?.jsonPrimitive?.content
                 ?: throw RuntimeException(t("%s %s 无下载地址", project, version)),
             size = d["size"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L,
             algorithm = "SHA-256",
-            // Paper v3 把摘要放在 downloads["server:default"].checksums.sha256
+            // Meta v3 把摘要放在 downloads["server:default"].checksums.sha256
             checksum = d["checksums"]?.jsonObject?.get("sha256")?.jsonPrimitive?.content
                 ?: d["sha256"]?.jsonPrimitive?.content.orEmpty(),
         )
     }
 
     private fun paperJar(project: String, version: String): String {
-        val arr = json.parseToJsonElement(
-            Http.get("$PAPER_API/projects/$project/versions/$version/builds")
-        ).jsonArray
-        val latest = arr.maxByOrNull { it.jsonObject["id"]?.jsonPrimitive?.content?.toIntOrNull() ?: -1 }
-            ?: throw RuntimeException(t("%s %s 无构建", project, version))
-        return latest.jsonObject["downloads"]?.jsonObject?.get("server:default")
+        val latest = paperLatestBuild(project, version)
+        return latest["downloads"]?.jsonObject?.get("server:default")
             ?.jsonObject?.get("url")?.jsonPrimitive?.content
             ?: throw RuntimeException(t("%s %s 无下载地址", project, version))
     }

@@ -344,6 +344,10 @@ fun CreateWizardScreen(vm: AppViewModel, nav: NavController, editId: String?) {
             Button(
                 enabled = jreSupported,
                 onClick = {
+                    if (mcVersion.isBlank()) {
+                        vm.toast(t("请先选择 MC 版本"))
+                        return@Button
+                    }
                     if (type != ServerType.VANILLA && !eulaAccepted) {
                         vm.toast(t("请先同意 Mojang EULA"))
                         return@Button

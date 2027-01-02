@@ -4,10 +4,15 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-  # 发布 / 修改 Release（标题、正文）时也同步一次，镜像端标题才跟得上
-  release:
-    types: [published, edited, released]
+  # 等 APK 构建 / 上传完成后再同步，避免镜像端先跑导致 APK 缺失
+  workflow_run:
+    workflows: ["Build Release APK"]
+    types: [completed]
   workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
 
 concurrency:
   group: mirror-remotes
@@ -25,13 +30,28 @@ env:
 jobs:
   mirror:
     runs-on: ubuntu-latest
-    # 草稿 Release 不同步
-    if: github.event_name != 'release' || github.event.release.draft == false
+    # 仅当 APK 构建成功后再同步；构建失败则跳过镜像
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Resolve release tag from build workflow
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/build-release-tag"
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" -n "release-tag" -D "$DIR"
+          TAG="$(tr -d '\r\n' < "$DIR/release-tag.txt")"
+          if [ -z "$TAG" ]; then echo "::error::构建 workflow 未提供 release tag"; exit 1; fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "从构建 workflow 取得 tag：$TAG"
 
       - name: Keep release helper script
         run: |
@@ -40,7 +60,7 @@ jobs:
           cp -a .github/scripts/. "$RUNNER_TEMP/mirror-scripts/"
 
       - name: Drop .github/workflows and .github/scripts from mirrored history
-        if: github.event_name != 'release'
+        if: github.event_name != 'workflow_run'
         run: |
           set -euo pipefail
           python3 -m pip install --quiet --disable-pip-version-check git-filter-repo
@@ -59,7 +79,7 @@ jobs:
           echo "HEAD：$(git log --oneline -1)"
 
       - name: Push code and tags to Codeberg
-        if: github.event_name != 'release'
+        if: github.event_name != 'workflow_run'
         env:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
         run: |
@@ -79,7 +99,7 @@ jobs:
           git config --local --unset-all credential.helper || true
 
       - name: Push code and tags to Gitea
-        if: github.event_name != 'release'
+        if: github.event_name != 'workflow_run'
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
         run: |
@@ -105,8 +125,8 @@ jobs:
         env:
           CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          SYNC_MODE: ${{ github.event_name == 'release' && 'one' || 'all' }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          SYNC_MODE: ${{ env.RELEASE_TAG && 'one' || 'all' }}
         run: |
           set -euo pipefail
           bash "$RUNNER_TEMP/mirror-scripts/sync-release.sh" \
@@ -118,8 +138,8 @@ jobs:
         env:
           GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          SYNC_MODE: ${{ github.event_name == 'release' && 'one' || 'all' }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          SYNC_MODE: ${{ env.RELEASE_TAG && 'one' || 'all' }}
         run: |
           set -euo pipefail
           if [ -z "${GITEA_TOKEN:-}" ]; then echo "::warning::缺少 GITEA_TOKEN，跳过 Gitea"; exit 0; fi
