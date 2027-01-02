@@ -12,16 +12,28 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// 仅在密钥库文件与口令齐全时启用签名；否则 release 构建产出未签名 APK
+val releaseStoreFile = keystoreProps.getProperty("RELEASE_STORE_FILE")
+    ?.let { rootProject.file(it) } ?: rootProject.file("release.keystore")
+val releaseStorePassword = keystoreProps.getProperty("RELEASE_STORE_PASSWORD").orEmpty()
+val releaseKeyAlias = keystoreProps.getProperty("RELEASE_KEY_ALIAS").orEmpty()
+val releaseKeyPassword = keystoreProps.getProperty("RELEASE_KEY_PASSWORD").orEmpty()
+val hasReleaseSigning = releaseStoreFile.isFile &&
+    releaseStorePassword.isNotBlank() &&
+    releaseKeyAlias.isNotBlank() &&
+    releaseKeyPassword.isNotBlank()
+
 android {
     namespace = "dev.tinymcserver.app"
     compileSdk = 34
 
     signingConfigs {
         create("release") {
-            storeFile = keystoreProps.getProperty("RELEASE_STORE_FILE")?.let { file(it) } ?: file("release.keystore")
-            storePassword = keystoreProps.getProperty("RELEASE_STORE_PASSWORD") ?: ""
-            keyAlias = keystoreProps.getProperty("RELEASE_KEY_ALIAS") ?: ""
-            keyPassword = keystoreProps.getProperty("RELEASE_KEY_PASSWORD") ?: ""
+            // 相对路径以项目根目录为基准，与 README 的 local.properties 示例一致
+            storeFile = releaseStoreFile
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
 
@@ -41,7 +53,7 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         debug {

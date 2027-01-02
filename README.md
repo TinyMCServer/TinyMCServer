@@ -236,6 +236,17 @@ RELEASE_KEY_PASSWORD=<口令>
 
 `local.properties` 与密钥文件均已包含在 `.gitignore` 中，不会进入版本控制。
 
+**GitHub Actions 自动构建签名（可选）**：未配置签名 Secrets 时 workflow 会构建未签名 APK（文件名带 `-unsigned`，无法覆盖已安装的签名版本）；如需正式签名，在本地生成 `release.keystore` 后，把它的 base64 和三个口令配到仓库的 Settings → Secrets and variables → Actions：
+
+| Secret | 值 |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | `base64 release.keystore`（单行，无换行） |
+| `RELEASE_STORE_PASSWORD` | keystore 口令 |
+| `RELEASE_KEY_ALIAS` | key 别名 |
+| `RELEASE_KEY_PASSWORD` | key 口令 |
+
+发布 Release（tag 形如 `v1.5.0`）时，`Build Release APK` 会据此签名并把 APK 上传到该 Release，随后触发镜像同步。密钥一旦丢失将无法为已安装用户更新，请妥善备份。
+
 ## 更新日志
 
 见 [CHANGELOG.md](CHANGELOG.md)。

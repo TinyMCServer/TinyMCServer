@@ -18,11 +18,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -56,8 +56,8 @@ jobs:
         shell: bash
         run: |
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::缺少发布签名 Secrets：RELEASE_KEYSTORE_BASE64 / RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD"
-            exit 1
+            echo "::warning::未配置完整签名 Secrets，将构建未签名 APK（不能覆盖已安装的签名版本）"
+            exit 0
           fi
           KS="$RUNNER_TEMP/release.keystore"
           echo "$KEYSTORE_BASE64" | base64 --decode > "$KS"
@@ -78,34 +78,42 @@ jobs:
             -PAPP_VERSION_CODE="$APP_VERSION_CODE"
 
       - name: Rename APK
+        id: apk
         env:
           VER: ${{ steps.ver.outputs.name }}
         shell: bash
         run: |
-          APK="app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK" ]; then
-            echo "::error::未找到构建产物 $APK"
+          DIR="app/build/outputs/apk/release"
+          if [ -f "$DIR/app-release.apk" ]; then
+            SRC="$DIR/app-release.apk"
+            NAME="TinyMCserver-${VER}.apk"
+          elif [ -f "$DIR/app-release-unsigned.apk" ]; then
+            SRC="$DIR/app-release-unsigned.apk"
+            NAME="TinyMCserver-${VER}-unsigned.apk"
+            echo "::warning::本次为未签名 APK：$NAME"
+          else
+            echo "::error::未找到构建产物（app-release.apk / app-release-unsigned.apk）"
             exit 1
           fi
-          mv "$APK" "app/build/outputs/apk/release/TinyMCserver-${VER}.apk"
-          ls -lh "app/build/outputs/apk/release/TinyMCserver-${VER}.apk"
+          mv "$SRC" "$DIR/$NAME"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          ls -lh "$DIR/$NAME"
 
       - name: Upload APK to release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.ver.outputs.tag }}
-          VER: ${{ steps.ver.outputs.name }}
+          APK: app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
         shell: bash
         run: |
-          gh release upload "$TAG" "app/build/outputs/apk/release/TinyMCserver-${VER}.apk" \
-            --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Upload APK as workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TinyMCserver-${{ steps.ver.outputs.name }}
-          path: app/build/outputs/apk/release/TinyMCserver-${{ steps.ver.outputs.name }}.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: app/build/outputs/apk/release/${{ steps.apk.outputs.name }}
 
       - name: Upload release tag for mirror workflow
         uses: actions/upload-artifact@v4

@@ -236,6 +236,17 @@ RELEASE_KEY_PASSWORD=<password>
 
 Both `local.properties` and the keystore file are listed in `.gitignore` and are never committed.
 
+**Signing in GitHub Actions (optional)**: without signing secrets the workflow produces an unsigned APK (named with `-unsigned`, which cannot overwrite a signed installation). For signed builds, generate `release.keystore` locally and configure these repository secrets under Settings → Secrets and variables → Actions:
+
+| Secret | Value |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | `base64 release.keystore` (single line, no line breaks) |
+| `RELEASE_STORE_PASSWORD` | keystore password |
+| `RELEASE_KEY_ALIAS` | key alias |
+| `RELEASE_KEY_PASSWORD` | key password |
+
+Publishing a Release (tag like `v1.5.0`) triggers `Build Release APK`, which signs the APK and uploads it to that Release, followed by mirror sync. Back up the keystore safely — losing it prevents updating already-installed users.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md).
