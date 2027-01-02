@@ -9,8 +9,7 @@
 
 [English](README.en.md) | **简体中文**
 
-> ## ⚠️ 官方声明
->
+> [!WARNING]
 > **TinyMCserver 的官方代码仓库仅位于：**
 > - GitHub：<https://github.com/TinyMCServer/TinyMCServer>
 > - Codeberg：<https://codeberg.org/starclimber/TinyMCServer>
