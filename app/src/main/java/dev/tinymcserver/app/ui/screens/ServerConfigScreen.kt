@@ -85,13 +85,34 @@ fun ServerConfigScreen(vm: AppViewModel, nav: NavController, id: String) {
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(label) })
                 }
             }
+            val onPropertiesSaved: PropertiesSaved = { ok, online ->
+                if (!ok) {
+                    vm.toast(t("布尔项只能填 true 或 false（如正版验证请填 false，不是 flase）"))
+                } else {
+                    if (online != null) {
+                        vm.saveInstance(inst.copy(config = inst.config.copy(onlineMode = online)))
+                    }
+                    // 1.19+ 的 enforce-secure-profile 默认 true，会拒绝离线账号登录；
+                    // 关掉正版验证时必须一并关掉它，否则游戏里仍提示要正版。
+                    if (online == false) {
+                        val f = File(root, "server.properties")
+                        val props = ServerProperties.parse(f.readText())
+                        props["enforce-secure-profile"] = "false"
+                        ServerProperties.write(f, props)
+                    }
+                    vm.toast(t("已保存，重启服务端后生效"))
+                }
+            }
             when (tab) {
-                0 -> PropertiesEditor(File(root, "server.properties")) {}
-                else -> RawEditor(File(root, "server.properties")) {}
+                0 -> PropertiesEditor(File(root, "server.properties"), onPropertiesSaved)
+                else -> RawEditor(File(root, "server.properties"), onPropertiesSaved)
             }
         }
     }
 }
+
+/** 保存回调：[online] 为保存后的 online-mode 布尔值（非法或未设置时为 null） */
+private typealias PropertiesSaved = (ok: Boolean, online: Boolean?) -> Unit
 
 /**
  * 「服务器属性」页。
@@ -101,7 +122,7 @@ fun ServerConfigScreen(vm: AppViewModel, nav: NavController, id: String) {
  * 英文界面的名称本身已是纯 ASCII 英文，再挂一个英文键名纯属重复。
  */
 @Composable
-private fun PropertiesEditor(file: File, onSaved: () -> Unit) {
+private fun PropertiesEditor(file: File, onSaved: PropertiesSaved) {
     // 必须是 SnapshotStateMap：往普通 LinkedHashMap 里赋值不会改变 state 的引用，
     // 也就不会触发重组，输入框会一直显示旧值（表现为删不掉、也写不进去）。
     val map = remember { mutableStateMapOf<String, String>() }
@@ -141,14 +162,22 @@ private fun PropertiesEditor(file: File, onSaved: () -> Unit) {
             }
         }
         Button(
-            onClick = { ServerProperties.write(file, map); onSaved() },
+            onClick = {
+                val bad = ServerProperties.invalidBoolean(map)
+                if (bad != null) {
+                    onSaved(false, null)
+                } else {
+                    ServerProperties.write(file, map)
+                    onSaved(true, map["online-mode"]?.toBooleanStrictOrNull())
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
         ) { Text(t("保存 server.properties")) }
     }
 }
 
 @Composable
-private fun RawEditor(file: File, onSaved: () -> Unit) {
+private fun RawEditor(file: File, onSaved: PropertiesSaved) {
     var text by remember { mutableStateOf("") }
     LaunchedEffect(file.path) { text = if (file.exists()) file.readText() else "" }
     Column(Modifier.fillMaxSize().padding(12.dp)) {
@@ -159,7 +188,16 @@ private fun RawEditor(file: File, onSaved: () -> Unit) {
             textStyle = MaterialTheme.typography.bodySmall,
         )
         Button(
-            onClick = { file.writeText(text); onSaved() },
+            onClick = {
+                val map = ServerProperties.parse(text)
+                val bad = ServerProperties.invalidBoolean(map)
+                if (bad != null) {
+                    onSaved(false, null)
+                } else {
+                    file.writeText(text)
+                    onSaved(true, map["online-mode"]?.toBooleanStrictOrNull())
+                }
+            },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         ) { Text(t("保存")) }
     }

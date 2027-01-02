@@ -158,6 +158,8 @@ internal val EN_TABLE: Map<String, String> = mapOf(
     "来源 Modrinth · 目标 %s %s · 数据包与 Vanilla / Paper / Purpur / Folia / Gale / Fabric 都通用" to "Source Modrinth · target %s %s · datapacks work on Vanilla / Paper / Purpur / Folia / Gale / Fabric alike",
     "选择手机里的数据包（.zip，单个 .mcfunction 也可以），会复制到本实例 %s 世界的 datapacks 目录。" to "Pick a datapack (.zip, or a single .mcfunction); it is copied into the datapacks folder of this instance's %s world.",
     "保存 server.properties" to "Save server.properties",
+    "布尔项只能填 true 或 false（如正版验证请填 false，不是 flase）" to "Boolean options must be true or false (for online-mode use false, not flase)",
+    "true = 要求 Mojang 聊天签名（离线账号进不来）；离线模式须设为 false" to "true = requires Mojang chat signing (offline accounts cannot join); set false for offline mode",
     "保存密码" to "Save password",
     "保活" to "Keep alive",
     "停止" to "Stop",

@@ -82,6 +82,7 @@ object ServerProperties {
         "difficulty" -> "peaceful / easy / normal / hard"
         "gamemode" -> "survival / creative / adventure / spectator"
         "online-mode" -> t("true = 仅正版可进；false = 允许离线（局域网友好，公网易被冒充）")
+        "enforce-secure-profile" -> t("true = 要求 Mojang 聊天签名（离线账号进不来）；离线模式须设为 false")
         "white-list" -> t("true / false，配合 whitelist.json")
         "level-type" -> "minecraft:normal / flat / large_biomes / amplified"
         else -> null
@@ -106,6 +107,23 @@ object ServerProperties {
 
     fun read(file: File): String = if (file.exists()) file.readText() else ""
 
+    /** server.properties 中只接受 true/false 的布尔键 */
+    val BOOLEAN_KEYS: Set<String> = setOf(
+        "online-mode", "white-list", "hardcore", "pvp", "allow-flight", "allow-nether",
+        "broadcast-console-to-ops", "broadcast-rcon-to-ops", "enable-command-block",
+        "enable-jmx-monitoring", "enable-query", "enable-rcon", "enable-status",
+        "enforce-secure-profile", "enforce-whitelist", "force-gamemode", "generate-structures",
+        "hide-online-players", "log-ips", "prevent-proxy-connections", "require-resource-pack",
+        "spawn-animals", "spawn-monsters", "spawn-npcs", "sync-chunk-writes",
+        "use-native-transport", "accepts-transfers",
+    )
+
+    /** 返回第一个取值不是 true/false 的布尔键；全部合法时返回 null */
+    fun invalidBoolean(map: Map<String, String>): String? =
+        map.entries.firstOrNull { (k, v) ->
+            k in BOOLEAN_KEYS && !v.equals("true", ignoreCase = true) && !v.equals("false", ignoreCase = true)
+        }?.key
+
     fun write(file: File, map: Map<String, String>) {
         file.parentFile?.mkdirs()
         file.writeText(serialize(map))
@@ -116,6 +134,9 @@ object ServerProperties {
         val map = if (file.exists()) parse(file.readText()) else LinkedHashMap()
         map["server-port"] = cfg.port.toString()
         map["online-mode"] = cfg.onlineMode.toString()
+        // 1.19+ 的 enforce-secure-profile 默认 true，会拒绝没有 Mojang 签名密钥的离线账号；
+        // 关闭正版验证时必须一并关闭，否则客户端仍会在登录阶段被踢（看起来像还在校验正版）。
+        if (!cfg.onlineMode) map["enforce-secure-profile"] = "false"
         map["difficulty"] = cfg.difficulty
         map["view-distance"] = cfg.viewDistance.toString()
         map["simulation-distance"] = cfg.simulationDistance.toString()
